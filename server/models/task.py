@@ -28,7 +28,7 @@ class Task(Base):
 
     id: Mapped[int] = mapped_column(primary_key=True)
     project_id: Mapped[int] = mapped_column(ForeignKey("projects.id"), nullable=False)
-    parent_id: Mapped[int | None] = mapped_column(ForeignKey("tasks.id"), nullable=True)
+    parent_id: Mapped[int | None] = mapped_column(ForeignKey("tasks.id", ondelete="CASCADE"), nullable=True)
     title: Mapped[str] = mapped_column(String(255), nullable=False)
     description: Mapped[str | None] = mapped_column(Text, nullable=True)
     status: Mapped[TaskStatus] = mapped_column(
@@ -65,7 +65,9 @@ class Task(Base):
         remote_side="Task.id",
         back_populates="children",
     )
-    children: Mapped[list["Task"]] = relationship(back_populates="parent")
+    children: Mapped[list["Task"]] = relationship(
+        "Task", back_populates="parent", cascade="all, delete"
+    )
     assignee: Mapped["User | None"] = relationship(
         back_populates="assigned_tasks", foreign_keys=[assignee_id]
     )

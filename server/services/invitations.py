@@ -1,13 +1,14 @@
 from datetime import datetime, timedelta, timezone
 import uuid
 
-from fastapi import HTTPException
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from config.settings import settings
+from exceptions.exceptions import BadRequestError, NotFoundError
 from models.invitation import Invitation, InvitationStatus
 from models.project import Project
+from models.user import User
 from schemas.invitations import InvitationCreate
 from services.email import EmailService
 from services.projects import ProjectService
@@ -32,16 +33,17 @@ class InvitationService:
         ).scalars().first()
 
     async def create_invitation(
-        self, invitation_data: InvitationCreate, project: Project, user_id: int
+        self, invitation_data: InvitationCreate, project: Project, current_user: User
     ) -> Invitation:
-        # Check if pending invitation already exists for this email and project
         existing = self.get_invitation_by_email(invitation_data.email, project.id)
         if existing and existing.status == InvitationStatus.pending:
             if existing.expires_at > datetime.now(timezone.utc):
-                raise HTTPException(
-                    status_code=400,
-                    detail="An active invitation has already been sent to this email for this project",
+                raise BadRequestError(
+                    "An active invitation has already been sent to this email for this project"
                 )
+
+        if current_user.email == invitation_data.email:
+            raise BadRequestError("Cannot invite yourself")
 
         token = uuid.uuid4().hex
         expires_at = datetime.now(timezone.utc) + timedelta(days=7)
@@ -55,7 +57,7 @@ class InvitationService:
         new_invitation = Invitation(
             email=invitation_data.email,
             project_id=project.id,
-            invited_by=user_id,
+            invited_by=current_user.id,
             token=token,
             status=InvitationStatus.pending,
             expires_at=expires_at,
@@ -73,13 +75,11 @@ class InvitationService:
     def accept_invitation(self, token: str, user_id: int) -> Invitation:
         invitation = self.get_invitation_by_token(token)
         if not invitation:
-            raise HTTPException(status_code=404, detail="Invitation not found")
+            raise NotFoundError("Invitation not found")
         if invitation.status == InvitationStatus.accepted:
-            raise HTTPException(
-                status_code=400, detail="Invitation has already been accepted"
-            )
+            raise BadRequestError("Invitation has already been accepted")
         if invitation.status == InvitationStatus.expired:
-            raise HTTPException(status_code=400, detail="Invitation has expired")
+            raise BadRequestError("Invitation has expired")
 
         current_time = datetime.now(timezone.utc)
         expires_at = invitation.expires_at
@@ -90,7 +90,18 @@ class InvitationService:
             invitation.status = InvitationStatus.expired
             self.db.commit()
             self.db.refresh(invitation)
-            raise HTTPException(status_code=400, detail="Invitation has expired")
+            raise BadRequestError("Invitation has expired")
+
+        # Check if user with user_id exists
+        user = self.db.execute(
+            select(User).where(User.id == user_id)
+        ).scalar_one_or_none()
+        if not user:
+            raise NotFoundError("User not found")
+        if user.email != invitation.email:
+            raise BadRequestError(
+                "This invitation was sent to a different email address"
+            )
 
         invitation.status = InvitationStatus.accepted
         self.project_service.add_project_member(

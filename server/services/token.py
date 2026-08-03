@@ -1,10 +1,9 @@
 from datetime import datetime, timedelta, timezone
 
 import jwt
-from fastapi import HTTPException
-from starlette import status
 
 from config.settings import settings
+from exceptions.exceptions import UnauthorizedError
 
 
 class TokenService:
@@ -32,9 +31,8 @@ class TokenService:
             )
             return payload
         except jwt.InvalidTokenError:
-            raise HTTPException(
-                status_code=status.HTTP_401_UNAUTHORIZED,
-                detail="Could not validate credentials",
+            raise UnauthorizedError(
+                "Could not validate credentials",
                 headers={"WWW-Authenticate": "Bearer"},
             )
 
@@ -43,9 +41,8 @@ class TokenService:
         payload = TokenService.decode_access_token(token)
         email: str = payload.get("sub")
         if email is None:
-            raise HTTPException(
-                status_code=status.HTTP_401_UNAUTHORIZED,
-                detail="Could not validate credentials",
+            raise UnauthorizedError(
+                "Could not validate credentials",
                 headers={"WWW-Authenticate": "Bearer"},
             )
         return email

@@ -1,5 +1,4 @@
-from fastapi import HTTPException
-
+from exceptions.exceptions import BadRequestError, UnauthorizedError
 from schemas.user import AuthResponse, Token, UserCreate
 from services.hashing import HashingService
 from services.token import TokenService
@@ -13,14 +12,14 @@ class AuthService:
     def authenticate_user(self, email: str, password: str) -> Token:
         user = self.user_service.get_user_by_email(email)
         if not user or not HashingService.verify_password(password, user.password_hash):
-            raise HTTPException(status_code=401, detail="Invalid email or password")
+            raise UnauthorizedError("Invalid email or password")
         access_token = TokenService.create_access_token(data={"sub": user.email})
         return Token(access_token=access_token, token_type="bearer")
 
     def register_user(self, user_data: UserCreate) -> AuthResponse:
         existing_user = self.user_service.get_user_by_email(user_data.email)
         if existing_user:
-            raise HTTPException(status_code=400, detail="Email already registered")
+            raise BadRequestError("Email already registered")
         hashed_password = HashingService.hash_password(user_data.password)
         user_data = UserCreate(email=user_data.email, password=hashed_password, name=user_data.name)
         user = self.user_service.create_user(user_data)

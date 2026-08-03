@@ -1,0 +1,57 @@
+from typing import Annotated
+
+from fastapi import APIRouter, Depends
+
+from dependencies.dependencies import (
+    CurrentUser,
+    checkAccessForTask,
+    get_task_service,
+)
+from schemas.tasks import TaskResponse, TaskUpdate
+from services.tasks import TaskService
+
+router = APIRouter()
+
+
+@router.get("/{task_id}", response_model=TaskResponse)
+def get_task(task: checkAccessForTask):
+    """
+    Get a specific task by ID.
+    """
+    return task
+
+
+@router.patch("/{task_id}", response_model=TaskResponse)
+def update_task(
+    task: checkAccessForTask,
+    task_data: TaskUpdate,
+    task_service: Annotated[TaskService, Depends(get_task_service)],
+    current_user: CurrentUser,
+):
+    """
+    Update a task by ID.
+    """
+    updated_task = task_service.update_task(task, task_data, current_user.id)
+    return updated_task
+
+
+@router.delete("/{task_id}", response_model=TaskResponse)
+def delete_task(
+    task: checkAccessForTask,
+    task_service: Annotated[TaskService, Depends(get_task_service)],
+):
+    """
+    Delete a task by ID.
+    """
+    deleted_task = task_service.delete_task(task)
+    return deleted_task
+
+
+@router.get("/{task_id}/subtasks", response_model=list[TaskResponse])
+def get_subtasks(
+    task: checkAccessForTask,
+):
+    """
+    Get all subtasks for a parent task.
+    """
+    return task.children

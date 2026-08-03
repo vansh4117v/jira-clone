@@ -1,12 +1,15 @@
 from typing import Annotated
 
-from fastapi import Depends, HTTPException
+from fastapi import Depends
 from sqlalchemy.orm import Session
 
 from config.config import oauth2_scheme
 from config.db import get_db
+from exceptions.exceptions import ForbiddenError, NotFoundError, UnauthorizedError
 from models.project import Project
 from models.user import User
+from models.task import Task
+from services.tasks import TaskService
 from services.auth import AuthService
 from services.email import EmailService
 from services.invitations import InvitationService
@@ -50,7 +53,7 @@ def get_current_user(
     email = TokenService.verify_access_token(token)
     user = user_service.get_user_by_email(email)
     if not user:
-        raise HTTPException(status_code=401, detail="Invalid token")
+        raise UnauthorizedError("Invalid token")
     return user
 
 
@@ -61,11 +64,9 @@ def check_project_ownership(
 ) -> Project:
     project = project_service.get_project_by_id(project_id)
     if not project:
-        raise HTTPException(status_code=404, detail="Project not found")
+        raise NotFoundError("Project not found")
     if project.created_by != current_user.id:
-        raise HTTPException(
-            status_code=403, detail="You do not have access to this project"
-        )
+        raise ForbiddenError("You do not have access to this project")
     return project
 
 
@@ -76,17 +77,41 @@ def check_project_membership(
 ) -> Project:
     project = project_service.get_project_by_id(project_id)
     if not project:
-        raise HTTPException(status_code=404, detail="Project not found")
+        raise NotFoundError("Project not found")
     member_project = project_service.check_project_membership(
         project_id, current_user.id
     )
     if not member_project:
-        raise HTTPException(
-            status_code=403, detail="You do not have access to this project"
-        )
+        raise ForbiddenError("You do not have access to this project")
     return member_project
+
+def get_task_service(
+    db: Session = Depends(get_db),
+    user_service: UserService = Depends(get_user_service),
+) -> TaskService:
+    return TaskService(db=db, user_service=user_service)
+
+def check_access_for_task(
+    task_id: int,
+    current_user: Annotated[User, Depends(get_current_user)],
+    project_service: Annotated[ProjectService, Depends(get_project_service)],
+    task_service: Annotated[TaskService, Depends(get_task_service)],
+) -> Task:
+    task = task_service.get_task_by_id(task_id)
+    if not task:
+        raise NotFoundError("Task not found")
+    project = project_service.get_project_by_id(task.project_id)
+    if not project:
+        raise NotFoundError("Project not found")
+    member_project = project_service.check_project_membership(
+        project.id, current_user.id
+    )
+    if not member_project:
+        raise ForbiddenError("You do not have access to this task")
+    return task
 
 
 CurrentUser = Annotated[User, Depends(get_current_user)]
 checkProjectOwnership = Annotated[Project, Depends(check_project_ownership)]
 checkProjectMembership = Annotated[Project, Depends(check_project_membership)]
+checkAccessForTask = Annotated[Task, Depends(check_access_for_task)]

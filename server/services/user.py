@@ -14,11 +14,15 @@ class UserService:
             select(User).where(User.email == email)
         ).scalar_one_or_none()
 
+    def get_user_by_id(self, user_id: int) -> User | None:
+        return self.db.execute(
+            select(User).where(User.id == user_id)
+        ).scalar_one_or_none()
+
     def create_user(self, user_data: UserCreate) -> User:
         payload = user_data.model_dump()
-        name = payload.get("name") or payload["email"].split("@")[0]
         new_user = User(
-            name=name,
+            name=payload["name"],
             email=payload["email"],
             password_hash=payload["password"],
         )

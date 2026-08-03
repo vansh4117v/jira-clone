@@ -1,21 +1,30 @@
+from datetime import datetime
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, Query
 
 from dependencies.dependencies import (
     CurrentUser,
     checkProjectMembership,
     checkProjectOwnership,
+    get_invitation_service,
     get_project_service,
+    get_task_service,
 )
+from exceptions.exceptions import BadRequestError, ForbiddenError, NotFoundError
 from models.project import Project
+from models.task import TaskPriority, TaskStatus
+from schemas.invitations import InvitationCreate, InvitationResponse
 from schemas.projects import (
     ProjectCreate,
     ProjectMemberResponse,
     ProjectResponse,
     ProjectUpdate,
 )
+from schemas.tasks import TaskCreate, TaskResponse
+from services.invitations import InvitationService
 from services.projects import ProjectService
+from services.tasks import TaskService
 
 router = APIRouter()
 
@@ -109,15 +118,74 @@ async def remove_project_member(
     Remove a member from a specific project (owner only).
     """
     if project.created_by == user_id:
-        raise HTTPException(
-            status_code=400, detail="Cannot remove the project owner"
-        )
+        raise BadRequestError("Cannot remove the project owner")
 
     removed_member = project_service.remove_project_member(
         project_id=project.id, user_id=user_id
     )
     if not removed_member:
-        raise HTTPException(
-            status_code=404, detail="Member not found in the project"
-        )
+        raise NotFoundError("Member not found in the project")
     return removed_member
+
+
+@router.post("/{project_id}/invitations", response_model=InvitationResponse)
+async def create_invitation(
+    invitation_data: InvitationCreate,
+    current_user: CurrentUser,
+    project: checkProjectOwnership,
+    invitation_service: Annotated[InvitationService, Depends(get_invitation_service)],
+):
+    """
+    Create a new invitation. Only project owner can send invitations.
+    """
+    if invitation_data.project_id != project.id:
+        raise BadRequestError("Invitation project_id does not match the project in URL")
+
+    result = await invitation_service.create_invitation(
+        invitation_data, project, current_user
+    )
+    return result
+
+
+@router.get("/{project_id}/tasks", response_model=list[TaskResponse])
+async def get_project_tasks(
+    project: checkProjectMembership,
+    task_service: Annotated[TaskService, Depends(get_task_service)],
+    status: TaskStatus | None = Query(None),
+    priority: TaskPriority | None = Query(None),
+    assignee_id: int | None = Query(None),
+    due_date: datetime | None = Query(None),
+    created_by: int | None = Query(None),
+    parent_id: int | None = Query(None),
+    include_subtasks: bool = Query(False),
+):
+    """
+    Get all tasks for a specific project.
+    """
+    options = {
+        "status": status,
+        "priority": priority,
+        "assignee_id": assignee_id,
+        "due_date": due_date,
+        "created_by": created_by,
+        "parent_id": parent_id,
+        "include_subtasks": include_subtasks,
+    }
+    return task_service.list_tasks_for_project(project.id, options)
+
+
+@router.post("/{project_id}/tasks", response_model=TaskResponse)
+async def create_task_for_project(
+    project: checkProjectMembership,
+    task_data: TaskCreate,
+    task_service: Annotated[TaskService, Depends(get_task_service)],
+    current_user: CurrentUser,
+):
+    """
+    Create a new task for a specific project.
+    """
+    if task_data.project_id != project.id:
+        raise BadRequestError("Task project_id does not match the project in the URL")
+
+    new_task = task_service.create_task(task_data, current_user.id)
+    return new_task
