@@ -10,7 +10,7 @@ class AuthService:
     def __init__(self, user_service: UserService):
         self.user_service = user_service
 
-    def authenticate_user(self, email: str, password: str) -> AuthResponse:
+    def authenticate_user(self, email: str, password: str) -> Token:
         user = self.user_service.get_user_by_email(email)
         if not user or not HashingService.verify_password(password, user.password_hash):
             raise HTTPException(status_code=401, detail="Invalid email or password")

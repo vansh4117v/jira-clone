@@ -18,7 +18,7 @@ class InvitationStatus(str, Enum):
 class Invitation(Base):
     __tablename__ = "invitations"
 
-    id: Mapped[int] = mapped_column(primary_key=True)
+    id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
     project_id: Mapped[int] = mapped_column(ForeignKey("projects.id"), nullable=False)
     email: Mapped[str] = mapped_column(String(255), nullable=False)
     invited_by: Mapped[int] = mapped_column(ForeignKey("users.id"), nullable=False)

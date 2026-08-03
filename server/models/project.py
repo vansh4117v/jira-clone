@@ -23,10 +23,14 @@ class Project(Base):
 
     owner: Mapped["User"] = relationship("User", back_populates="projects_owned")
     members: Mapped[list["ProjectMember"]] = relationship(
-        "ProjectMember", back_populates="project"
+        "ProjectMember", back_populates="project", cascade="all, delete-orphan"
     )
-    tasks: Mapped[list["Task"]] = relationship("Task", back_populates="project")
-    labels: Mapped[list["Label"]] = relationship("Label", back_populates="project")
+    tasks: Mapped[list["Task"]] = relationship(
+        "Task", back_populates="project", cascade="all, delete-orphan"
+    )
+    labels: Mapped[list["Label"]] = relationship(
+        "Label", back_populates="project", cascade="all, delete-orphan"
+    )
     invitations: Mapped[list["Invitation"]] = relationship(
-        "Invitation", back_populates="project"
+        "Invitation", back_populates="project", cascade="all, delete-orphan"
     )
