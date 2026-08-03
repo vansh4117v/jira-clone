@@ -1,7 +1,7 @@
 from datetime import datetime
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, Query, status
 
 from dependencies.dependencies import (
     CurrentUser,
@@ -29,7 +29,7 @@ from services.tasks import TaskService
 router = APIRouter()
 
 
-@router.get("", response_model=list[ProjectResponse])
+@router.get("", response_model=list[ProjectResponse], status_code=status.HTTP_200_OK)
 async def get_projects(
     current_user: CurrentUser,
     project_service: Annotated[ProjectService, Depends(get_project_service)],
@@ -40,7 +40,7 @@ async def get_projects(
     return project_service.get_projects_for_user(current_user.id)
 
 
-@router.post("", response_model=ProjectResponse)
+@router.post("", response_model=ProjectResponse, status_code=status.HTTP_201_CREATED)
 async def create_project(
     project_data: ProjectCreate,
     current_user: CurrentUser,
@@ -56,7 +56,9 @@ async def create_project(
     )
 
 
-@router.get("/{project_id}", response_model=ProjectResponse)
+@router.get(
+    "/{project_id}", response_model=ProjectResponse, status_code=status.HTTP_200_OK
+)
 async def get_project(
     project: checkProjectMembership,
 ):
@@ -66,7 +68,9 @@ async def get_project(
     return project
 
 
-@router.patch("/{project_id}", response_model=ProjectResponse)
+@router.patch(
+    "/{project_id}", response_model=ProjectResponse, status_code=status.HTTP_200_OK
+)
 async def update_project(
     project: checkProjectOwnership,
     project_data: ProjectUpdate,
@@ -83,7 +87,9 @@ async def update_project(
     return updated_project
 
 
-@router.delete("/{project_id}", response_model=ProjectResponse)
+@router.delete(
+    "/{project_id}", response_model=ProjectResponse, status_code=status.HTTP_200_OK
+)
 async def delete_project(
     project: checkProjectOwnership,
     project_service: Annotated[ProjectService, Depends(get_project_service)],
@@ -95,7 +101,11 @@ async def delete_project(
     return deleted_project
 
 
-@router.get("/{project_id}/members", response_model=list[ProjectMemberResponse])
+@router.get(
+    "/{project_id}/members",
+    response_model=list[ProjectMemberResponse],
+    status_code=status.HTTP_200_OK,
+)
 async def get_project_members(
     project: checkProjectMembership,
     project_service: Annotated[ProjectService, Depends(get_project_service)],
@@ -107,7 +117,9 @@ async def get_project_members(
 
 
 @router.delete(
-    "/{project_id}/members/{user_id}", response_model=ProjectMemberResponse
+    "/{project_id}/members/{user_id}",
+    response_model=ProjectMemberResponse,
+    status_code=status.HTTP_200_OK,
 )
 async def remove_project_member(
     project: checkProjectOwnership,
@@ -128,7 +140,11 @@ async def remove_project_member(
     return removed_member
 
 
-@router.post("/{project_id}/invitations", response_model=InvitationResponse)
+@router.post(
+    "/{project_id}/invitations",
+    response_model=InvitationResponse,
+    status_code=status.HTTP_201_CREATED,
+)
 async def create_invitation(
     invitation_data: InvitationCreate,
     current_user: CurrentUser,
@@ -147,7 +163,11 @@ async def create_invitation(
     return result
 
 
-@router.get("/{project_id}/tasks", response_model=list[TaskResponse])
+@router.get(
+    "/{project_id}/tasks",
+    response_model=list[TaskResponse],
+    status_code=status.HTTP_200_OK,
+)
 async def get_project_tasks(
     project: checkProjectMembership,
     task_service: Annotated[TaskService, Depends(get_task_service)],
@@ -174,7 +194,11 @@ async def get_project_tasks(
     return task_service.list_tasks_for_project(project.id, options)
 
 
-@router.post("/{project_id}/tasks", response_model=TaskResponse)
+@router.post(
+    "/{project_id}/tasks",
+    response_model=TaskResponse,
+    status_code=status.HTTP_201_CREATED,
+)
 async def create_task_for_project(
     project: checkProjectMembership,
     task_data: TaskCreate,

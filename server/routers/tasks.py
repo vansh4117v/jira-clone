@@ -1,6 +1,6 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, status
 
 from dependencies.dependencies import (
     CurrentUser,
@@ -13,7 +13,7 @@ from services.tasks import TaskService
 router = APIRouter()
 
 
-@router.get("/{task_id}", response_model=TaskResponse)
+@router.get("/{task_id}", response_model=TaskResponse, status_code=status.HTTP_200_OK)
 def get_task(task: checkAccessForTask):
     """
     Get a specific task by ID.
@@ -21,7 +21,7 @@ def get_task(task: checkAccessForTask):
     return task
 
 
-@router.patch("/{task_id}", response_model=TaskResponse)
+@router.patch("/{task_id}", response_model=TaskResponse, status_code=status.HTTP_200_OK)
 def update_task(
     task: checkAccessForTask,
     task_data: TaskUpdate,
@@ -35,7 +35,9 @@ def update_task(
     return updated_task
 
 
-@router.delete("/{task_id}", response_model=TaskResponse)
+@router.delete(
+    "/{task_id}", response_model=TaskResponse, status_code=status.HTTP_200_OK
+)
 def delete_task(
     task: checkAccessForTask,
     task_service: Annotated[TaskService, Depends(get_task_service)],
@@ -47,7 +49,11 @@ def delete_task(
     return deleted_task
 
 
-@router.get("/{task_id}/subtasks", response_model=list[TaskResponse])
+@router.get(
+    "/{task_id}/subtasks",
+    response_model=list[TaskResponse],
+    status_code=status.HTTP_200_OK,
+)
 def get_subtasks(
     task: checkAccessForTask,
 ):

@@ -1,6 +1,6 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, status
 
 from dependencies.dependencies import (
     CurrentUser,
@@ -15,7 +15,9 @@ from services.projects import ProjectService
 router = APIRouter()
 
 
-@router.get("/{token}", response_model=InvitationResponse)
+@router.get(
+    "/{token}", response_model=InvitationResponse, status_code=status.HTTP_200_OK
+)
 async def get_invitation_by_token(
     token: str,
     invitation_service: Annotated[InvitationService, Depends(get_invitation_service)],
@@ -29,7 +31,11 @@ async def get_invitation_by_token(
     return result
 
 
-@router.post("/{token}/accept", response_model=InvitationResponse)
+@router.post(
+    "/{token}/accept",
+    response_model=InvitationResponse,
+    status_code=status.HTTP_200_OK,
+)
 async def accept_invitation(
     token: str,
     current_user: CurrentUser,
