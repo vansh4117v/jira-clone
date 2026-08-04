@@ -1,9 +1,9 @@
-
 from datetime import datetime
 from typing import Optional
 from pydantic import BaseModel, ConfigDict
 
 from models.task import TaskPriority, TaskStatus
+from schemas.label import LabelResponse
 
 
 class TaskBase(BaseModel):
@@ -13,11 +13,13 @@ class TaskBase(BaseModel):
     priority: Optional[TaskPriority] = TaskPriority.medium
     due_date: Optional[datetime] = None
     assignee_id: Optional[int] = None
-    
+
+
 class TaskCreate(TaskBase):
     project_id: int
     parent_id: Optional[int] = None
-    
+
+
 class TaskUpdate(BaseModel):
     title: Optional[str] = None
     description: Optional[str] = None
@@ -26,7 +28,7 @@ class TaskUpdate(BaseModel):
     due_date: Optional[datetime] = None
     assignee_id: Optional[int] = None
     parent_id: Optional[int] = None
-    
+
 
 class TaskResponse(TaskBase):
     model_config = ConfigDict(from_attributes=True)
@@ -34,3 +36,4 @@ class TaskResponse(TaskBase):
     project_id: int
     created_by: int
     parent_id: Optional[int] = None
+    labels: list[LabelResponse] = []

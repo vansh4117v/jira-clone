@@ -8,9 +8,17 @@ TaskLabel = Table(
     "task_labels",
     Base.metadata,
     Column(
-        "task_id", Integer, ForeignKey("tasks.id"), primary_key=True, nullable=False
+        "task_id",
+        Integer,
+        ForeignKey("tasks.id", ondelete="CASCADE"),
+        primary_key=True,
+        nullable=False,
     ),
     Column(
-        "label_id", Integer, ForeignKey("labels.id"), primary_key=True, nullable=False
+        "label_id",
+        Integer,
+        ForeignKey("labels.id", ondelete="CASCADE"),
+        primary_key=True,
+        nullable=False,
     ),
 )

@@ -6,14 +6,16 @@ from sqlalchemy.orm import Session
 from config.config import oauth2_scheme
 from config.db import get_db
 from exceptions.exceptions import ForbiddenError, NotFoundError, UnauthorizedError
+from models.label import Label
 from models.project import Project
-from models.user import User
 from models.task import Task
-from services.tasks import TaskService
+from models.user import User
 from services.auth import AuthService
 from services.email import EmailService
 from services.invitations import InvitationService
+from services.label import LabelService
 from services.projects import ProjectService
+from services.tasks import TaskService
 from services.token import TokenService
 from services.user import UserService
 
@@ -85,11 +87,13 @@ def check_project_membership(
         raise ForbiddenError("You do not have access to this project")
     return member_project
 
+
 def get_task_service(
     db: Session = Depends(get_db),
     user_service: UserService = Depends(get_user_service),
 ) -> TaskService:
     return TaskService(db=db, user_service=user_service)
+
 
 def check_access_for_task(
     task_id: int,
@@ -111,7 +115,34 @@ def check_access_for_task(
     return task
 
 
+def get_label_service(
+    db: Session = Depends(get_db),
+) -> LabelService:
+    return LabelService(db=db)
+
+
+def check_access_for_label(
+    label_id: int,
+    current_user: Annotated[User, Depends(get_current_user)],
+    project_service: Annotated[ProjectService, Depends(get_project_service)],
+    label_service: Annotated[LabelService, Depends(get_label_service)],
+) -> Label:
+    label = label_service.get_label_by_id(label_id)
+    if not label:
+        raise NotFoundError("Label not found")
+    project = project_service.get_project_by_id(label.project_id)
+    if not project:
+        raise NotFoundError("Project not found")
+    member_project = project_service.check_project_membership(
+        project.id, current_user.id
+    )
+    if not member_project:
+        raise ForbiddenError("You do not have access to this label")
+    return label
+
+
 CurrentUser = Annotated[User, Depends(get_current_user)]
 checkProjectOwnership = Annotated[Project, Depends(check_project_ownership)]
 checkProjectMembership = Annotated[Project, Depends(check_project_membership)]
 checkAccessForTask = Annotated[Task, Depends(check_access_for_task)]
+checkAccessForLabel = Annotated[Label, Depends(check_access_for_label)]

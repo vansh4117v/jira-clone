@@ -8,6 +8,7 @@ from dependencies.dependencies import (
     checkProjectMembership,
     checkProjectOwnership,
     get_invitation_service,
+    get_label_service,
     get_project_service,
     get_task_service,
 )
@@ -15,6 +16,7 @@ from exceptions.exceptions import BadRequestError, ForbiddenError, NotFoundError
 from models.project import Project
 from models.task import TaskPriority, TaskStatus
 from schemas.invitations import InvitationCreate, InvitationResponse
+from schemas.label import LabelCreate, LabelResponse
 from schemas.projects import (
     ProjectCreate,
     ProjectMemberResponse,
@@ -23,6 +25,7 @@ from schemas.projects import (
 )
 from schemas.tasks import TaskCreate, TaskResponse
 from services.invitations import InvitationService
+from services.label import LabelService
 from services.projects import ProjectService
 from services.tasks import TaskService
 
@@ -213,3 +216,35 @@ async def create_task_for_project(
 
     new_task = task_service.create_task(task_data, current_user.id)
     return new_task
+
+
+@router.get(
+    "/{project_id}/labels",
+    response_model=list[LabelResponse],
+    status_code=status.HTTP_200_OK,
+)
+def get_project_labels(
+    project: checkProjectMembership,
+    label_service: Annotated[LabelService, Depends(get_label_service)],
+):
+    """
+    Get all labels for a specific project.
+    """
+    return label_service.get_labels_by_project(project.id)
+
+
+@router.post(
+    "/{project_id}/labels",
+    response_model=LabelResponse,
+    status_code=status.HTTP_201_CREATED,
+)
+def create_label_for_project(
+    project: checkProjectMembership,
+    label_data: LabelCreate,
+    label_service: Annotated[LabelService, Depends(get_label_service)],
+):
+    """
+    Create a new label for a specific project.
+    """
+    new_label = label_service.create_label(project.id, label_data)
+    return new_label

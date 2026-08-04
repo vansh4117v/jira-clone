@@ -18,7 +18,11 @@ class TaskService:
 
         stmt = (
             select(Task)
-            .options(selectinload(Task.parent), selectinload(Task.children))
+            .options(
+                selectinload(Task.parent),
+                selectinload(Task.children),
+                selectinload(Task.labels),
+            )
             .where(Task.project_id == project_id)
         )
         if options.get("status") is not None:
@@ -44,7 +48,11 @@ class TaskService:
     def get_task_by_id(self, task_id: int) -> Task | None:
         stmt = (
             select(Task)
-            .options(selectinload(Task.parent), selectinload(Task.children))
+            .options(
+                selectinload(Task.parent),
+                selectinload(Task.children),
+                selectinload(Task.labels),
+            )
             .where(Task.id == task_id)
         )
         result = self.db.execute(stmt).scalars().first()
@@ -76,7 +84,7 @@ class TaskService:
         self.db.add(new_task)
         self.db.commit()
         self.db.refresh(new_task)
-        return new_task
+        return self.get_task_by_id(new_task.id)
 
     def update_task(
         self, task: Task, task_data: TaskUpdate, current_user_id: int
@@ -125,7 +133,7 @@ class TaskService:
 
         self.db.commit()
         self.db.refresh(task)
-        return task
+        return self.get_task_by_id(task.id)
 
     def delete_task(self, task: Task) -> Task | None:
         if not task:

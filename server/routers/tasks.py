@@ -4,10 +4,13 @@ from fastapi import APIRouter, Depends, status
 
 from dependencies.dependencies import (
     CurrentUser,
+    checkAccessForLabel,
     checkAccessForTask,
+    get_label_service,
     get_task_service,
 )
 from schemas.tasks import TaskResponse, TaskUpdate
+from services.label import LabelService
 from services.tasks import TaskService
 
 router = APIRouter()
@@ -61,3 +64,37 @@ def get_subtasks(
     Get all subtasks for a parent task.
     """
     return task.children
+
+
+@router.post(
+    "/{task_id}/labels/{label_id}",
+    response_model=TaskResponse,
+    status_code=status.HTTP_200_OK,
+)
+def attach_labels_to_task(
+    task: checkAccessForTask,
+    label: checkAccessForLabel,
+    label_service: Annotated[LabelService, Depends(get_label_service)],
+):
+    """
+    Attach label to a task.
+    """
+    updated_task = label_service.add_label_to_task(label=label, task=task)
+    return updated_task
+
+
+@router.delete(
+    "/{task_id}/labels/{label_id}",
+    response_model=TaskResponse,
+    status_code=status.HTTP_200_OK,
+)
+def detach_labels_from_task(
+    task: checkAccessForTask,
+    label: checkAccessForLabel,
+    label_service: Annotated[LabelService, Depends(get_label_service)],
+):
+    """
+    Detach label from a task.
+    """
+    updated_task = label_service.remove_label_from_task(label=label, task=task)
+    return updated_task
