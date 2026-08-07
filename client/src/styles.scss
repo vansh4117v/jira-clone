@@ -1,1 +1,18 @@
-/* You can add global styles to this file, and also import other style files */
+@use 'styles/variables' as v;
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  height: 100%;
+  font-family: v.$font-body;
+  background: v.$color-paper;
+  color: v.$color-ink;
+  -webkit-font-smoothing: antialiased;
+}

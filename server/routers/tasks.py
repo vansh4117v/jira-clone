@@ -9,18 +9,19 @@ from dependencies.dependencies import (
     get_label_service,
     get_task_service,
 )
-from schemas.tasks import TaskResponse, TaskUpdate
+from schemas.tasks import TaskResponse, TaskResponseWithSubtasks, TaskUpdate
 from services.label import LabelService
 from services.tasks import TaskService
 
 router = APIRouter()
 
 
-@router.get("/{task_id}", response_model=TaskResponse, status_code=status.HTTP_200_OK)
+@router.get("/{task_id}", response_model=TaskResponseWithSubtasks, status_code=status.HTTP_200_OK)
 def get_task(task: checkAccessForTask):
     """
     Get a specific task by ID.
     """
+    (task.parent,task.children,task.labels)  # Access the relationships to ensure they are loaded
     return task
 
 

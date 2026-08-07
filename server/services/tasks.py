@@ -18,11 +18,11 @@ class TaskService:
 
         stmt = (
             select(Task)
-            .options(
-                selectinload(Task.parent),
-                selectinload(Task.children),
-                selectinload(Task.labels),
-            )
+            # .options(
+            #     selectinload(Task.parent),
+            #     selectinload(Task.children),
+            #     selectinload(Task.labels),
+            # )
             .where(Task.project_id == project_id)
         )
         if options.get("status") is not None:
@@ -49,23 +49,23 @@ class TaskService:
         stmt = (
             select(Task)
             .options(
-                selectinload(Task.parent),
-                selectinload(Task.children),
-                selectinload(Task.labels),
+                # selectinload(Task.parent),
+                # selectinload(Task.children),
+                # selectinload(Task.labels),
             )
             .where(Task.id == task_id)
         )
         result = self.db.execute(stmt).scalars().first()
         return result
 
-    def create_task(self, task_data: TaskCreate, current_user_id: int) -> Task:
+    def create_task(self, task_data: TaskCreate, current_user_id: int, project_id: int) -> Task:
         if task_data.parent_id:
             parent_task = self.get_task_by_id(task_data.parent_id)
             if not parent_task:
                 raise NotFoundError(
                     f"Parent task with ID {task_data.parent_id} does not exist."
                 )
-            if parent_task.project_id != task_data.project_id:
+            if parent_task.project_id != project_id:
                 raise BadRequestError("Parent task must belong to the same project.")
             if parent_task.status == TaskStatus.done or parent_task.status == "done":
                 raise BadRequestError("Cannot create a subtask for a completed task.")
@@ -79,7 +79,7 @@ class TaskService:
                     f"Assignee with ID {task_data.assignee_id} does not exist."
                 )
 
-        new_task = Task(**task_data.model_dump())
+        new_task = Task(**task_data.model_dump(), project_id=project_id)
         new_task.created_by = current_user_id
         self.db.add(new_task)
         self.db.commit()

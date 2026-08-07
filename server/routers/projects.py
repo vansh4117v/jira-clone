@@ -157,9 +157,6 @@ async def create_invitation(
     """
     Create a new invitation. Only project owner can send invitations.
     """
-    if invitation_data.project_id != project.id:
-        raise BadRequestError("Invitation project_id does not match the project in URL")
-
     result = await invitation_service.create_invitation(
         invitation_data, project, current_user
     )
@@ -211,10 +208,7 @@ async def create_task_for_project(
     """
     Create a new task for a specific project.
     """
-    if task_data.project_id != project.id:
-        raise BadRequestError("Task project_id does not match the project in the URL")
-
-    new_task = task_service.create_task(task_data, current_user.id)
+    new_task = task_service.create_task(task_data, current_user.id, project.id)
     return new_task
 
 

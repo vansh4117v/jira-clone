@@ -1,0 +1,107 @@
+<div class="auth-shell">
+  <!-- Left panel -->
+  <aside class="auth-panel">
+    <span class="wordmark">Flowline</span>
+    <div class="panel-copy">
+      <h1>Plan the work.<br>Track the flow.</h1>
+      <p>Collaborate on tasks, ship faster, and keep everyone in sync — without the noise.</p>
+    </div>
+    <div class="pipeline" aria-hidden="true">
+      <div class="pipe-step">
+        <div class="pipe-dot"></div>
+        <span>Todo</span>
+      </div>
+      <div class="pipe-line"></div>
+      <div class="pipe-step">
+        <div class="pipe-dot"></div>
+        <span>In Progress</span>
+      </div>
+      <div class="pipe-line"></div>
+      <div class="pipe-step">
+        <div class="pipe-dot pipe-dot--amber"></div>
+        <span>Done</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Right panel -->
+  <main class="auth-main">
+    <span class="wordmark wordmark--mobile">Flowline</span>
+
+    <div class="auth-card">
+      <!-- Tabs -->
+      <nav class="auth-tabs">
+        <a class="tab" routerLink="/auth/login">Log in</a>
+        <a class="tab tab--active" routerLink="/auth/signup">Create account</a>
+      </nav>
+
+      <!-- Invite banner -->
+      @if (inviteEmail()) {
+        <div class="invite-banner">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M8 1.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13ZM0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8Zm9-1v4.75a.75.75 0 0 1-1.5 0V7a.75.75 0 0 1 1.5 0Zm-.75-3a1 1 0 1 1 0 2 1 1 0 0 1 0-2Z" fill="currentColor"/>
+          </svg>
+          You're joining via invite — create an account to accept.
+        </div>
+      }
+
+      <form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+        <!-- Name -->
+        <div class="field">
+          <label for="name">Full name</label>
+          <input
+            id="name"
+            type="text"
+            formControlName="name"
+            autocomplete="name"
+            [class.is-error]="name.invalid && name.touched"
+          />
+          @if (name.touched && name.hasError('required')) {
+            <span class="field-error">Name is required</span>
+          }
+        </div>
+
+        <!-- Email -->
+        <div class="field">
+          <label for="email">Email address</label>
+          <input
+            id="email"
+            type="email"
+            formControlName="email"
+            autocomplete="email"
+            [class.is-error]="email.invalid && email.touched"
+          />
+          @if (email.touched && email.hasError('required')) {
+            <span class="field-error">Email is required</span>
+          } @else if (email.touched && email.hasError('email')) {
+            <span class="field-error">Enter a valid email</span>
+          }
+        </div>
+
+        <!-- Password -->
+        <div class="field">
+          <label for="password">Password</label>
+          <input
+            id="password"
+            type="password"
+            formControlName="password"
+            autocomplete="new-password"
+            [class.is-error]="password.invalid && password.touched"
+          />
+          @if (password.touched && password.hasError('required')) {
+            <span class="field-error">Password is required</span>
+          } @else if (password.touched && password.hasError('minlength')) {
+            <span class="field-error">Minimum 8 characters</span>
+          }
+          @if (serverError()) {
+            <span class="field-error">{{ serverError() }}</span>
+          }
+        </div>
+
+        <button type="submit" class="btn-primary" [disabled]="loading()">
+          @if (loading()) { Creating account… } @else { Create account }
+        </button>
+      </form>
+    </div>
+  </main>
+</div>

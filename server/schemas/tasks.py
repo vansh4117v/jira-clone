@@ -1,6 +1,6 @@
 from datetime import datetime
 from typing import Optional
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
 from models.task import TaskPriority, TaskStatus
 from schemas.label import LabelResponse
@@ -16,7 +16,6 @@ class TaskBase(BaseModel):
 
 
 class TaskCreate(TaskBase):
-    project_id: int
     parent_id: Optional[int] = None
 
 
@@ -36,4 +35,7 @@ class TaskResponse(TaskBase):
     project_id: int
     created_by: int
     parent_id: Optional[int] = None
-    labels: list[LabelResponse] = []
+    labels: list[LabelResponse] = Field(default_factory=list)
+
+class TaskResponseWithSubtasks(TaskResponse):
+    children: Optional[list["TaskResponse"]] = Field(default_factory=list)
