@@ -1,0 +1,40 @@
+.invite-header {
+  margin-bottom: 16px;
+  text-align: center;
+}
+
+.invite-title {
+  font-size: 18px;
+  font-weight: 600;
+  color: #172B4D;
+  margin: 0;
+}
+
+.invite-body {
+  font-size: 14px;
+  color: #42526E;
+  line-height: 1.5;
+}
+
+.invite-message {
+  margin-bottom: 20px;
+}
+
+.invite-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+
+  button {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+.error-box {
+  background: #FFEBE6;
+  color: #DE350B;
+  padding: 12px;
+  border-radius: 4px;
+  font-size: 13px;
+}

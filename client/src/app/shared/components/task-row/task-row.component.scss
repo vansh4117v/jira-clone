@@ -1,0 +1,106 @@
+@use '../../../../styles/variables' as v;
+@use '../../../../styles/components';
+
+.issue-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 12px;
+  background: #fff;
+  border: 1px solid v.$color-border;
+  margin-bottom: -1px;
+  cursor: pointer;
+  position: relative;
+  
+  &:hover { background: #F4F5F7; }
+  
+  &.blocked { background: #FFEBE6; &:hover { background: #FFD2CC; } }
+}
+
+.issue-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+}
+
+.issue-type-icon {
+  width: 16px;
+  height: 16px;
+  border-radius: 3px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  
+  &.task-icon { background: v.$color-blue; }
+  &.subtask-icon { background: v.$color-teal; }
+}
+
+.issue-key {
+  font-size: 12px;
+  font-weight: 500;
+  color: v.$color-ink-muted;
+  flex-shrink: 0;
+}
+
+.issue-title {
+  font-size: 14px;
+  color: v.$color-ink;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding-right: 16px;
+}
+
+.subtask-chip {
+  background: v.$color-paper;
+  border: 1px solid v.$color-border;
+  border-radius: 3px;
+  padding: 0 4px;
+  font-size: 11px;
+  font-weight: 600;
+  color: v.$color-ink-muted;
+  white-space: nowrap;
+}
+
+.issue-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.avatar-small {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: v.$color-blue;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  
+  &.unassigned {
+    background: #DFE1E6;
+    color: #6B778C;
+    border: 1px dashed #A5ADBA;
+  }
+}
+
+.issue-row--subtask {
+  padding-left: 32px;
+  .subtask-connector {
+    position: absolute;
+    left: 14px;
+    top: 0;
+    bottom: 50%;
+    width: 10px;
+    border-left: 2px solid v.$color-border;
+    border-bottom: 2px solid v.$color-border;
+    border-bottom-left-radius: 4px;
+  }
+}

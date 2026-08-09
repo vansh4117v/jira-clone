@@ -2,7 +2,7 @@ from datetime import datetime, timedelta, timezone
 import uuid
 
 from sqlalchemy import select
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, joinedload
 
 from config.settings import settings
 from exceptions.exceptions import BadRequestError, NotFoundError
@@ -51,7 +51,7 @@ class InvitationService:
         await self.email_service.send_invitation_email(
             email=invitation_data.email,
             project_name=project.name,
-            invitation_link=f"{settings.frontend_url}/invitations/accept?token={token}",
+            invitation_link=f"{settings.frontend_url}/invite/{token}",
         )
 
         new_invitation = Invitation(
@@ -69,7 +69,9 @@ class InvitationService:
 
     def get_invitation_by_token(self, token: str) -> Invitation | None:
         return self.db.execute(
-            select(Invitation).where(Invitation.token == token)
+            select(Invitation)
+            .options(joinedload(Invitation.project), joinedload(Invitation.invited_by_user))
+            .where(Invitation.token == token)
         ).scalar_one_or_none()
 
     def accept_invitation(self, token: str, user_id: int) -> Invitation:

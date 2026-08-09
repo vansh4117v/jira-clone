@@ -1,4 +1,5 @@
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 
 from config.db import Base, engine
 from exceptions.handlers import register_exception_handlers
@@ -10,6 +11,14 @@ from routers.tasks import router as tasks_router
 import models  # Import all models to ensure they are registered with SQLAlchemy
 
 app = FastAPI()
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:4200"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 register_exception_handlers(app)
 

@@ -1,0 +1,83 @@
+<div class="page">
+  <header class="page-header">
+    <h1>Your projects</h1>
+    <button class="btn-primary" (click)="openModal()">
+      <span class="btn-icon">+</span> New project
+    </button>
+  </header>
+
+  @if (loading()) {
+  <div class="grid">
+    @for (_ of [1, 2, 3]; track $index) {
+    <div class="card card--skeleton">
+      <div class="skeleton-title"></div>
+      <div class="skeleton-line"></div>
+      <div class="skeleton-line skeleton-line--short"></div>
+    </div>
+    }
+  </div>
+  } @else if (projects().length === 0) {
+  <div class="empty-state">
+    <p class="empty-title">No projects yet</p>
+    <p class="empty-sub">Create your first one to get started.</p>
+    <button class="btn-primary" (click)="openModal()">New project</button>
+  </div>
+  } @else {
+  <div class="grid">
+    @for (project of projects(); track project.id) {
+    <div class="card" (click)="goToProject(project.id)">
+      <div class="card-avatar">
+        {{ project.name.charAt(0).toUpperCase() }}
+      </div>
+      <h2 class="card-title">{{ project.name }}</h2>
+      @if (project.description) {
+      <p class="card-desc">{{ project.description }}</p>
+      } @else {
+      <p class="card-desc card-desc--empty">No description</p>
+      }
+      <div class="card-meta">Created {{ project.created_at | date: 'MMM d, y' }}</div>
+    </div>
+    }
+  </div>
+  }
+</div>
+
+@if (showModal()) {
+<div class="modal-overlay" (click)="closeModal()">
+  <div class="modal" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h2>New project</h2>
+      <button class="modal-close" (click)="closeModal()">✕</button>
+    </div>
+
+    <form [formGroup]="createForm" (ngSubmit)="onCreateSubmit()" novalidate>
+      <div class="field">
+        <label for="proj-name">Project name <span class="required">*</span></label>
+        <input id="proj-name" type="text" formControlName="name"
+          [class.is-error]="createForm.get('name')!.invalid && createForm.get('name')!.touched"
+          placeholder="e.g. Backend API">
+        @if (createForm.get('name')!.touched && createForm.get('name')!.hasError('required')) {
+        <span class="field-error">Name is required</span>
+        }
+      </div>
+
+      <div class="field">
+        <label for="proj-desc">Description</label>
+        <textarea id="proj-desc" formControlName="description" rows="3"
+          placeholder="What is this project about?"></textarea>
+      </div>
+
+      @if (createError()) {
+      <p class="server-error">{{ createError() }}</p>
+      }
+
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary" (click)="closeModal()">Cancel</button>
+        <button type="submit" class="btn-primary" [disabled]="creating()">
+          @if (creating()) { Creating… } @else { Create project }
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+}

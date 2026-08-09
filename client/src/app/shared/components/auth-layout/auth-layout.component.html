@@ -1,0 +1,38 @@
+<div class="auth-shell">
+  <aside class="auth-panel">
+    <span class="wordmark">Flowline</span>
+    <div class="panel-copy">
+      <h1>Plan the work.<br>Track the flow.</h1>
+      <p>Collaborate on tasks, ship faster, and keep everyone in sync — without the noise.</p>
+    </div>
+    <div class="pipeline">
+      <div class="pipe-step">
+        <div class="pipe-dot"></div>
+        <span>Todo</span>
+      </div>
+      <div class="pipe-line"></div>
+      <div class="pipe-step">
+        <div class="pipe-dot"></div>
+        <span>In Progress</span>
+      </div>
+      <div class="pipe-line"></div>
+      <div class="pipe-step">
+        <div class="pipe-dot pipe-dot--amber"></div>
+        <span>Done</span>
+      </div>
+    </div>
+  </aside>
+
+  <main class="auth-main">
+    <span class="wordmark wordmark--mobile">Flowline</span>
+
+    <div class="auth-card">
+      <nav class="auth-tabs">
+        <a class="tab" [class.tab--active]="activeTab === 'login'" routerLink="/auth/login" queryParamsHandling="preserve">Log in</a>
+        <a class="tab" [class.tab--active]="activeTab === 'signup'" routerLink="/auth/signup" queryParamsHandling="preserve">Create account</a>
+      </nav>
+
+      <ng-content></ng-content>
+    </div>
+  </main>
+</div>

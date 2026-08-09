@@ -23,6 +23,11 @@ const routes: Routes = [
     loadChildren: () =>
       import('./features/project/project.module').then((m) => m.ProjectModule),
   },
+  {
+    path: 'invite/:token',
+    loadComponent: () =>
+      import('./features/invite/invite.component').then((m) => m.InviteComponent),
+  }
 ];
 
 @NgModule({

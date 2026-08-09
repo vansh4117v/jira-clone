@@ -1,68 +1,77 @@
-import { inject } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
 import { Router } from '@angular/router';
-import { BehaviorSubject, Observable, tap } from 'rxjs';
-import { HttpClient } from '@angular/common/http';
+import { BehaviorSubject, Observable, switchMap, tap } from 'rxjs';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { User } from '../models/user.model';
 import { environment } from '../../../environments/environment';
 
-interface AuthResponse {
-  token: {
-    access_token: string;
-    token_type: string;
-  };
-  user: User;
-}
-
-interface StoredSession {
+interface Token {
   access_token: string;
+  token_type: string;
+}
+
+interface AuthResponse {
+  token: Token;
   user: User;
 }
 
+@Injectable({ providedIn: 'root' })
 export class AuthService {
   private readonly http = inject(HttpClient);
   private readonly router = inject(Router);
 
   private readonly TOKEN_KEY = 'jira_token';
-  private readonly USER_KEY = 'jira_user';
   private readonly apiUrl = environment.apiUrl;
 
-  private _currentUser$ = new BehaviorSubject<User | null>(this.loadUser());
+  private _currentUser$ = new BehaviorSubject<User | null>(null);
   readonly currentUser$ = this._currentUser$.asObservable();
 
-  private loadUser(): User | null {
-    try {
-      const raw = localStorage.getItem(this.USER_KEY);
-      return raw ? (JSON.parse(raw) as User) : null;
-    } catch {
-      return null;
+  get currentUserValue(): User | null {
+    return this._currentUser$.value;
+  }
+
+  constructor() {
+    this.fetchCurrentUser();
+  }
+
+  fetchCurrentUser(): void {
+    const token = this.getToken();
+    if (token) {
+      this.http.get<User>(`${this.apiUrl}/auth/me`).subscribe({
+        next: (user) => this._currentUser$.next(user),
+        error: (err) => {
+          if (err?.status === 401) {
+            this.logout();
+          }
+        },
+      });
     }
   }
 
   private storeSession(token: string, user: User): void {
     localStorage.setItem(this.TOKEN_KEY, token);
-    localStorage.setItem(this.USER_KEY, JSON.stringify(user));
     this._currentUser$.next(user);
   }
 
-  login(email: string, password: string): Observable<AuthResponse> {
+  login(email: string, password: string): Observable<User> {
+    const body = new URLSearchParams();
+    body.set('username', email);
+    body.set('password', password);
+
     return this.http
-      .post<AuthResponse>(`${this.apiUrl}/auth/login`, { email, password })
+      .post<Token>(`${this.apiUrl}/auth/login`, body.toString(), {
+        headers: new HttpHeaders({ 'Content-Type': 'application/x-www-form-urlencoded' }),
+      })
       .pipe(
-        tap((res) => this.storeSession(res.token.access_token, res.user)),
+        tap((token) => localStorage.setItem(this.TOKEN_KEY, token.access_token)),
+        switchMap(() => this.http.get<User>(`${this.apiUrl}/auth/me`)),
+        tap((user) => this.storeSession(localStorage.getItem(this.TOKEN_KEY)!, user)),
       );
   }
 
-  register(
-    name: string,
-    email: string,
-    password: string,
-  ): Observable<AuthResponse> {
+  register(name: string, email: string, password: string): Observable<AuthResponse> {
     return this.http
-      .post<AuthResponse>(`${this.apiUrl}/auth/register`, {
-        name,
-        email,
-        password,
-      })
+      .post<AuthResponse>(`${this.apiUrl}/auth/register`, { name, email, password })
       .pipe(
         tap((res) => this.storeSession(res.token.access_token, res.user)),
       );
@@ -70,7 +79,6 @@ export class AuthService {
 
   logout(): void {
     localStorage.removeItem(this.TOKEN_KEY);
-    localStorage.removeItem(this.USER_KEY);
     this._currentUser$.next(null);
     this.router.navigate(['/auth/login']);
   }

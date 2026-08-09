@@ -1,0 +1,265 @@
+<div class="project-page">
+
+  @if (loading()) {
+    <div class="loading">Loading project…</div>
+  } @else {
+
+  <nav class="breadcrumbs">
+    <a routerLink="/projects">Projects</a> <span class="sep">/</span> <span>{{ project()?.name }}</span>
+  </nav>
+
+  <div class="project-header">
+    <div class="header-main">
+      <div class="project-icon">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14H9V8h2v8zm4 0h-2V8h2v8z"/></svg>
+      </div>
+      <h1 class="project-name">{{ project()?.name }}</h1>
+    </div>
+    <div class="header-actions">
+      <button class="btn-secondary btn-sm" (click)="openLabelsModal()">Manage labels</button>
+      <button class="btn-secondary btn-sm" (click)="openInviteModal()">Invite member</button>
+      <a [routerLink]="['/projects', projectId, 'settings']" class="btn-secondary btn-sm">⚙ Project Settings</a>
+    </div>
+  </div>
+
+  <div class="filter-bar">
+    <div class="view-toggle-group">
+      <button
+        type="button"
+        class="view-toggle-btn"
+        [class.active]="activeView() === 'board'"
+        (click)="setView('board')"
+      >
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M4 4h4v16H4V4zm6 0h4v10h-4V4zm6 0h4v14h-4V4z"/>
+        </svg>
+        Board
+      </button>
+      <button
+        type="button"
+        class="view-toggle-btn"
+        [class.active]="activeView() === 'list'"
+        (click)="setView('list')"
+      >
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M4 10.5c-.83 0-1.5.67-1.5 1.5s.67 1.5 1.5 1.5 1.5-.67 1.5-1.5-.67-1.5-1.5-1.5zm0-6c-.83 0-1.5.67-1.5 1.5S3.17 7.5 4 7.5 5.5 6.83 5.5 6s-.67-1.5-1.5-1.5zm0 12c-.83 0-1.5.68-1.5 1.5s.68 1.5 1.5 1.5 1.5-.68 1.5-1.5-.67-1.5-1.5-1.5zM7 19h14v-2H7v2zm0-6h14v-2H7v2zm0-8v2h14V5H7z"/>
+        </svg>
+        List
+      </button>
+    </div>
+
+    <div class="filter-selectors">
+      <select class="styled-select" [(ngModel)]="filterAssignee" (ngModelChange)="onFilterChange()">
+        <option [ngValue]="null">Assignee: All</option>
+        @for (m of members(); track m.user_id) {
+          <option [ngValue]="m.user_id">{{ m.user.name }}</option>
+        }
+      </select>
+      <select class="styled-select" [(ngModel)]="filterPriority" (ngModelChange)="onFilterChange()">
+        <option [ngValue]="null">Priority: All</option>
+        @for (p of priorities; track p) {
+          <option [value]="p">{{ p | titlecase }}</option>
+        }
+      </select>
+      <select class="styled-select" [(ngModel)]="filterLabel" (ngModelChange)="onFilterChange()">
+        <option [ngValue]="null">Label: All</option>
+        @for (l of projectLabels(); track l.id) {
+          <option [ngValue]="l.id">{{ l.name }}</option>
+        }
+      </select>
+    </div>
+  </div>
+
+  @if (activeView() === 'board') {
+    <app-kanban-board
+      [projectId]="projectId"
+      [members]="members()"
+    ></app-kanban-board>
+  } @else {
+    <div class="sections">
+      @for (section of sections; track section.key) {
+        <div class="sprint-group">
+          <div class="sprint-header">
+            <div class="sprint-header-left">
+              <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M7.41 8.59L12 13.17l4.59-4.58L18 10l-6 6-6-6 1.41-1.41z"/></svg>
+              <h3>{{ section.label }}</h3>
+              <span class="sprint-count">{{ tasksForSection(section.key).length }} issues</span>
+            </div>
+          </div>
+
+          <div class="task-list">
+            @for (task of tasksForSection(section.key); track task.id) {
+              <app-task-row
+                [task]="task"
+                [isSubtask]="false"
+                [members]="members()"
+                (statusChange)="onRowStatusChange($event)"
+                (taskClick)="goToTask($event)"
+              ></app-task-row>
+              
+              @for (sub of task.children; track sub.id) {
+                <app-task-row
+                  [task]="sub"
+                  [isSubtask]="true"
+                  [members]="members()"
+                  (statusChange)="onRowStatusChange($event)"
+                  (taskClick)="goToTask($event)"
+                ></app-task-row>
+              }
+            } @empty {
+              <div class="empty-section">
+                <div class="empty-content">
+                  <p>Your backlog is empty</p>
+                  <button class="link-btn" (click)="openModal(section.key)">+ Create issue</button>
+                </div>
+              </div>
+            }
+          </div>
+        </div>
+      }
+    </div>
+  }
+
+  }
+</div>
+
+@if (showModal()) {
+  <div class="modal-overlay" (click)="closeModal()">
+    <div class="modal" (click)="$event.stopPropagation()">
+
+      <div class="modal-header">
+        <div>
+          <h2>Create task</h2>
+          <p class="modal-sub">Adding to <span class="lozenge lozenge--{{ modalStatus() }}">{{ sectionLabel(modalStatus()) }}</span></p>
+        </div>
+        <button class="modal-close" (click)="closeModal()">✕</button>
+      </div>
+
+      <form [formGroup]="taskForm" (ngSubmit)="submitTask()" novalidate>
+        <div class="field">
+          <label for="t-title">Title <span class="required">*</span></label>
+          <input id="t-title" type="text" formControlName="title"
+                 placeholder="What needs to be done?"
+                 [class.is-error]="taskForm.get('title')!.invalid && taskForm.get('title')!.touched">
+          @if (taskForm.get('title')!.touched && taskForm.get('title')!.hasError('required')) {
+            <span class="field-error">Title is required</span>
+          }
+        </div>
+
+        <div class="field">
+          <label for="t-desc">Description</label>
+          <textarea id="t-desc" formControlName="description" rows="3"
+                    placeholder="Add more context…"></textarea>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="t-priority">Priority</label>
+            <select class="styled-select w-full" id="t-priority" formControlName="priority">
+              @for (p of priorities; track p) {
+                <option [value]="p">{{ p | titlecase }}</option>
+              }
+            </select>
+          </div>
+          <div class="field">
+            <label for="t-assignee">Assignee</label>
+            <select class="styled-select w-full" id="t-assignee" formControlName="assignee_id">
+              <option [ngValue]="null">Unassigned</option>
+              @for (m of members(); track m.user_id) {
+                <option [ngValue]="m.user_id">{{ m.user.name }}</option>
+              }
+            </select>
+          </div>
+          <div class="field">
+            <label for="t-due">Due date</label>
+            <input class="field-input" id="t-due" type="date" formControlName="due_date">
+          </div>
+        </div>
+
+        @if (createError()) {
+          <p class="server-error">{{ createError() }}</p>
+        }
+
+        <div class="modal-actions">
+          <button type="button" class="btn-secondary" (click)="closeModal()">Cancel</button>
+          <button type="submit" class="btn-primary" [disabled]="creating()">
+            @if (creating()) { Creating… } @else { Create task }
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+}
+
+@if (showInviteModal()) {
+  <div class="modal-overlay" (click)="closeInviteModal()">
+    <div class="modal" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <div>
+          <h2>Invite Member</h2>
+        </div>
+        <button class="modal-close" (click)="closeInviteModal()">✕</button>
+      </div>
+
+      @if (inviteSuccess()) {
+        <div class="modal-body" style="padding: 24px;">
+          <p style="color: green; text-align: center;">Invitation sent successfully!</p>
+        </div>
+      } @else {
+        <div class="modal-body" style="padding: 24px;">
+          <div class="field">
+            <label>Email address</label>
+            <input class="field-input" type="email" [formControl]="inviteEmail" placeholder="colleague@example.com">
+          </div>
+          @if (inviteError()) { <p class="server-error" style="margin-top: 8px;">{{ inviteError() }}</p> }
+        </div>
+
+        <div class="modal-actions" style="padding: 16px 24px; border-top: 1px solid #DFE1E6; display: flex; justify-content: flex-end; gap: 8px;">
+          <button class="btn-secondary" (click)="closeInviteModal()">Cancel</button>
+          <button class="btn-primary" (click)="submitInvite()" [disabled]="inviting()">
+            @if (inviting()) { Sending… } @else { Send invite }
+          </button>
+        </div>
+      }
+    </div>
+  </div>
+}
+
+@if (showLabelsModal()) {
+  <div class="modal-overlay" (click)="closeLabelsModal()">
+    <div class="modal" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h2>Project Labels</h2>
+        <button class="modal-close" (click)="closeLabelsModal()">✕</button>
+      </div>
+      <div class="modal-body" style="padding: 20px;">
+        <div class="labels-list" style="display: flex; flex-direction: column; gap: 8px; max-height: 200px; overflow-y: auto; margin-bottom: 16px;">
+          @for (l of projectLabels(); track l.id) {
+            <div class="label-item" style="display: flex; align-items: center; justify-content: space-between; padding: 6px 12px; background: #F4F5F7; border-radius: 4px;">
+              <app-label-chip [name]="l.name" [color]="l.color"></app-label-chip>
+              <button class="btn-danger btn-sm" style="padding: 2px 8px;" (click)="deleteLabel(l.id)">Delete</button>
+            </div>
+          } @empty {
+            <p class="muted-text" style="text-align: center; color: #6B778C; margin: 8px 0;">No labels created yet.</p>
+          }
+        </div>
+
+        <div class="create-label-form" style="border-top: 1px solid #DFE1E6; padding-top: 16px;">
+          <h4 style="margin: 0 0 12px 0; font-size: 13px; font-weight: 600; color: #172B4D;">Create new label</h4>
+          <div class="field" style="margin-bottom: 12px;">
+            <input class="field-input" type="text" [(ngModel)]="newLabelName" placeholder="Label name e.g. bug, frontend">
+          </div>
+          <div class="color-picker-row" style="display: flex; gap: 8px; margin-bottom: 12px; align-items: center;">
+            @for (c of PRESET_COLORS; track c) {
+              <span class="color-swatch" [style.background]="c" [style.outline]="newLabelColor === c ? '2px solid #0052CC' : 'none'" (click)="newLabelColor = c" style="width: 24px; height: 24px; border-radius: 50%; cursor: pointer; display: inline-block; box-sizing: border-box;"></span>
+            }
+          </div>
+          @if (labelError()) { <p class="server-error" style="margin-bottom: 8px;">{{ labelError() }}</p> }
+          <button class="btn-primary btn-sm" (click)="submitCreateLabel()" [disabled]="creatingLabel()">
+            @if (creatingLabel()) { Creating… } @else { Add label }
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+}

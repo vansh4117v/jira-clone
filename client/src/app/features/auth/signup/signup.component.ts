@@ -2,6 +2,7 @@ import { Component, inject, OnInit, signal } from '@angular/core';
 import { FormBuilder, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { AuthService } from '../../../core/services/auth.service';
+import { ProjectService } from '../../../core/services/project.service';
 
 @Component({
   selector: 'app-signup',
@@ -12,6 +13,7 @@ import { AuthService } from '../../../core/services/auth.service';
 export class SignupComponent implements OnInit {
   private readonly fb = inject(FormBuilder);
   private readonly authService = inject(AuthService);
+  private readonly projectService = inject(ProjectService);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
 
@@ -31,6 +33,10 @@ export class SignupComponent implements OnInit {
   get password() { return this.form.get('password')!; }
 
   ngOnInit(): void {
+    const token = this.route.snapshot.queryParamMap.get('token') || this.route.snapshot.queryParamMap.get('inviteToken');
+    if (token) {
+      localStorage.setItem('pending_invite_token', token);
+    }
     const emailParam = this.route.snapshot.queryParamMap.get('email');
     if (emailParam) {
       this.inviteEmail.set(emailParam);
@@ -48,9 +54,32 @@ export class SignupComponent implements OnInit {
 
     const { name, email, password } = this.form.value;
     this.authService.register(name!, email!, password!).subscribe({
-      next: () => this.router.navigate(['/dashboard']),
-      error: () => {
-        this.serverError.set('Could not create account. Please try again.');
+      next: () => {
+        const token = localStorage.getItem('pending_invite_token');
+        if (token) {
+          this.projectService.acceptInvitation(token).subscribe({
+            next: (inv) => {
+              localStorage.removeItem('pending_invite_token');
+              this.router.navigate(['/projects', inv.project_id]);
+            },
+            error: () => {
+              localStorage.removeItem('pending_invite_token');
+              this.router.navigate(['/dashboard']);
+            }
+          });
+        } else {
+          this.router.navigate(['/dashboard']);
+        }
+      },
+      error: (err) => {
+        const detail = err?.error?.detail;
+        this.serverError.set(
+          typeof detail === 'string'
+            ? detail
+            : Array.isArray(detail) && detail[0]?.msg
+              ? detail[0].msg
+              : 'Could not create account. Please try again.',
+        );
         this.loading.set(false);
       },
     });

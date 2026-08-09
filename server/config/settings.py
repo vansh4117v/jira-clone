@@ -12,6 +12,6 @@ class Settings(BaseSettings):
     smtp_password: SecretStr = SecretStr("defaultpassword")
     smtp_port: int = 587
     smtp_server: str = "smtp.gmail.com"
-    frontend_url: str = "http://localhost:3000"
+    frontend_url: str = "http://localhost:4200"
 
 settings = Settings()

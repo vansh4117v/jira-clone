@@ -1,0 +1,225 @@
+@use '../../../styles/variables' as v;
+
+.settings-page {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: v.$sp-3 v.$sp-4;
+}
+
+.breadcrumbs {
+  font-size: 12px;
+  color: v.$color-ink-muted;
+  margin-bottom: v.$sp-2;
+
+  a {
+    color: v.$color-blue;
+    text-decoration: none;
+    &:hover { text-decoration: underline; }
+  }
+  .sep { margin: 0 4px; color: v.$color-ink-subtle; }
+}
+
+.settings-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: v.$sp-3;
+
+  h1 {
+    font-size: 24px;
+    font-weight: 600;
+    color: v.$color-ink;
+    margin: 0 0 4px 0;
+  }
+  .muted-text {
+    color: v.$color-ink-muted;
+    font-size: 13px;
+    margin: 0;
+  }
+}
+
+.settings-tabs {
+  display: flex;
+  gap: 8px;
+  border-bottom: 2px solid v.$color-border;
+  margin-bottom: v.$sp-3;
+
+  .tab-btn {
+    background: none;
+    border: none;
+    padding: 10px 16px;
+    font: 14px v.$font;
+    font-weight: 500;
+    color: v.$color-ink-muted;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -2px;
+
+    &:hover { color: v.$color-blue; }
+    &.active {
+      color: v.$color-blue;
+      border-bottom-color: v.$color-blue;
+      font-weight: 600;
+    }
+  }
+}
+
+.settings-card {
+  background: v.$color-surface;
+  border: 1px solid v.$color-border;
+  border-radius: 6px;
+  padding: v.$sp-3;
+
+  h2 {
+    font-size: 18px;
+    font-weight: 600;
+    margin: 0 0 v.$sp-3 0;
+    color: v.$color-ink;
+  }
+
+  .field {
+    margin-bottom: v.$sp-3;
+
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: v.$color-ink-muted;
+      margin-bottom: 6px;
+      text-transform: uppercase;
+    }
+
+    .required { color: v.$color-danger; }
+  }
+}
+
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: v.$sp-3;
+}
+
+.server-error {
+  color: v.$color-danger;
+  font-size: 13px;
+  margin: v.$sp-2 0;
+}
+
+.success-message {
+  color: #00875A;
+  font-size: 13px;
+  font-weight: 600;
+  margin: v.$sp-2 0;
+}
+
+// Members list
+.members-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: v.$sp-4;
+}
+
+.member-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  background: #F4F5F7;
+  border-radius: 6px;
+
+  .avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: v.$color-blue;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .member-info {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+
+    .name { font-weight: 600; font-size: 14px; color: v.$color-ink; }
+    .email { font-size: 12px; color: v.$color-ink-muted; }
+  }
+
+  .role-badge {
+    text-transform: uppercase;
+    font-size: 11px;
+    font-weight: 700;
+    background: #DFE1E6;
+    color: v.$color-ink;
+    padding: 2px 8px;
+    border-radius: 3px;
+  }
+}
+
+.invite-section {
+  border-top: 1px solid v.$color-border;
+  padding-top: v.$sp-3;
+
+  h3 { font-size: 15px; margin: 0 0 4px 0; }
+
+  .invite-form {
+    display: flex;
+    gap: 8px;
+    margin-top: 12px;
+
+    .field-input { flex: 1; }
+  }
+}
+
+// Labels grid
+.labels-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: v.$sp-4;
+
+  .label-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 12px;
+    background: #F4F5F7;
+    border-radius: 4px;
+  }
+
+  .empty-text {
+    font-size: 13px;
+    color: v.$color-ink-muted;
+    font-style: italic;
+  }
+}
+
+.create-label-card {
+  border-top: 1px solid v.$color-border;
+  padding-top: v.$sp-3;
+
+  h3 { font-size: 15px; margin: 0 0 12px 0; }
+
+  .swatches-row {
+    display: flex;
+    gap: 8px;
+
+    .color-swatch {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      cursor: pointer;
+      display: inline-block;
+      box-sizing: border-box;
+
+      &.selected {
+        outline: 2px solid v.$color-blue;
+      }
+    }
+  }
+}

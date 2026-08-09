@@ -1,0 +1,221 @@
+<div class="task-page">
+
+  @if (loading()) {
+    <div class="loading">Loading task…</div>
+  } @else if (!task()) {
+    <p class="empty">Task not found.</p>
+  } @else {
+
+  <div class="task-header">
+    <nav class="breadcrumbs">
+      <a routerLink="/projects/{{projectId}}">Projects</a> <span class="sep">/</span> 
+      <span>{{ project()?.name || 'Project' }}</span> <span class="sep">/</span>
+      <span class="current-task">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="#0052CC"><path d="M9 16.2L4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2z"/></svg>
+        TSK-{{ task()!.id }}
+      </span>
+    </nav>
+    <div class="header-actions">
+      <button class="btn-danger btn-sm" (click)="requestDelete()">Delete</button>
+      <button class="icon-btn" (click)="goBack()" title="Close">✕</button>
+    </div>
+  </div>
+
+  @if (confirmDelete()) {
+    <div class="confirm-delete">
+      <p>Delete this task and all its subtasks? This cannot be undone.</p>
+      <div class="confirm-actions">
+        <button class="btn-secondary btn-sm" (click)="cancelDelete()">Cancel</button>
+        <button class="btn-danger btn-sm" (click)="doDelete()" [disabled]="deleting()">
+          @if (deleting()) { Deleting… } @else { Yes, delete }
+        </button>
+      </div>
+    </div>
+  }
+
+  <div class="task-content">
+    <div class="task-main">
+      
+      @if (editingTitle()) {
+        <div class="title-edit">
+          <input class="title-input" [formControl]="titleControl"
+                 (keydown.enter)="saveTitle()"
+                 (keydown.escape)="cancelTitle()"
+                 autofocus>
+          <div class="title-actions">
+            <button class="btn-primary btn-sm" (click)="saveTitle()">Save</button>
+            <button class="btn-secondary btn-sm" (click)="cancelTitle()">Cancel</button>
+          </div>
+        </div>
+      } @else {
+        <h1 class="task-title-large" (click)="startEditTitle()" title="Click to edit">{{ task()!.title }}</h1>
+      }
+
+      <div class="task-actions-row">
+        @if (task()!.parent_id) {
+          <button class="btn-secondary btn-sm" (click)="detachSubtask()">Promote to task</button>
+        }
+      </div>
+
+      <div class="collapsible-section">
+        <div class="collapsible-header">
+          <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M7.41 8.59L12 13.17l4.59-4.58L18 10l-6 6-6-6 1.41-1.41z"/></svg>
+          <h3>Description</h3>
+        </div>
+        <div class="collapsible-content">
+          <textarea class="desc-area" rows="3"
+                    placeholder="Add a description…"
+                    [value]="task()!.description ?? ''"
+                    (blur)="onDescriptionBlur($event)"></textarea>
+        </div>
+      </div>
+
+      @if (!task()!.parent_id) {
+        <div class="collapsible-section">
+          <div class="collapsible-header">
+            <div class="header-left">
+              <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M7.41 8.59L12 13.17l4.59-4.58L18 10l-6 6-6-6 1.41-1.41z"/></svg>
+              <h3>Subtasks</h3>
+            </div>
+            <div class="header-right">
+            </div>
+          </div>
+          <div class="collapsible-content">
+            
+            <div class="progress-bar-container">
+              <div class="progress-bar">
+                <div class="segment segment-done" [style.width.%]="donePercent()"></div>
+                <div class="segment segment-prog" [style.width.%]="progPercent()"></div>
+                <div class="segment segment-todo" [style.width.%]="todoPercent()"></div>
+              </div>
+              <span class="progress-text">{{ subtasksDonePercent() }}% Done</span>
+            </div>
+
+            <div class="task-list" style="margin-bottom: 12px;">
+              @for (sub of task()!.children; track sub.id) {
+                <app-task-row
+                  [task]="sub"
+                  [isSubtask]="true"
+                  [members]="members()"
+                  (statusChange)="onSubtaskStatusChange($event)"
+                  (taskClick)="goToTask($event)"
+                ></app-task-row>
+              }
+            </div>
+
+            <form class="add-subtask-inline" [formGroup]="subtaskForm" (ngSubmit)="submitSubtask()">
+              <input type="text" formControlName="title" placeholder="What needs to be done?">
+              <button class="btn-secondary btn-sm" type="submit" [disabled]="addingSubtask() || subtaskForm.invalid">Add</button>
+            </form>
+          </div>
+        </div>
+      }
+    </div>
+
+    <div class="task-sidebar">
+      
+      <div class="status-action-row">
+        <select class="styled-select status-select status-select--{{task()!.status}}" [value]="task()!.status" (change)="onStatusChange($event)">
+          <option value="todo">TO DO</option>
+          <option value="in_progress">IN PROGRESS</option>
+          <option value="done">DONE</option>
+        </select>
+      </div>
+
+      <div class="collapsible-section">
+        <div class="collapsible-header">
+          <h3>Details</h3>
+        </div>
+        <div class="collapsible-content details-grid">
+          
+          <div class="detail-row">
+            <div class="detail-label">Assignee</div>
+            <div class="detail-value assignee-val">
+              <app-avatar [name]="memberName(task()!.assignee_id)" [unassigned]="!task()!.assignee_id" size="small"></app-avatar>
+              <select class="borderless-select" [ngModel]="task()?.assignee_id ?? ''" (ngModelChange)="onAssigneeSelect($event)">
+                <option value="">Unassigned</option>
+                @for (m of members(); track m.user_id) {
+                  <option [value]="m.user_id">{{ m.user.name }}</option>
+                }
+              </select>
+            </div>
+          </div>
+          
+          <div class="detail-row" style="position: relative;">
+            <div class="detail-label">Labels</div>
+            <div class="detail-value" style="display: flex; flex-wrap: wrap; gap: 4px; align-items: center;">
+              @for (l of task()!.labels || []; track l.id) {
+                <app-label-chip [name]="l.name" [color]="l.color" [removable]="true" (remove)="detachLabel(l.id)"></app-label-chip>
+              }
+              <button class="btn-secondary btn-sm" style="padding: 2px 6px; font-size: 11px;" (click)="toggleLabelPopover()">+ Add label</button>
+
+              @if (showLabelPopover()) {
+                <div class="label-popover" (click)="$event.stopPropagation()" style="position: absolute; top: 100%; left: 0; z-index: 100; background: #fff; border: 1px solid #DFE1E6; border-radius: 4px; box-shadow: 0 4px 12px rgba(0,0,0,0.15); width: 220px; padding: 12px; margin-top: 4px;">
+                  <div style="font-weight: 600; font-size: 12px; color: #172B4D; margin-bottom: 8px;">Select label</div>
+                  <div class="popover-labels" style="max-height: 140px; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; margin-bottom: 8px;">
+                    @for (l of projectLabels(); track l.id) {
+                      <div class="popover-item" (click)="attachLabel(l.id)" style="display: flex; align-items: center; justify-content: space-between; padding: 4px 8px; border-radius: 3px; cursor: pointer; background: #F4F5F7;">
+                        <app-label-chip [name]="l.name" [color]="l.color"></app-label-chip>
+                        @if (task()!.labels?.some(tl => tl.id === l.id)) {
+                          <span style="color: green; font-size: 12px;">✓</span>
+                        }
+                      </div>
+                    } @empty {
+                      <p style="font-size: 11px; color: #6B778C; text-align: center; margin: 4px 0;">No labels in project</p>
+                    }
+                  </div>
+
+                  @if (!showCreateLabelInPopover()) {
+                    <button class="btn-secondary btn-sm" style="width: 100%; font-size: 11px; padding: 6px 12px; margin-top: 6px; display: block; text-align: center; border-radius: 3px;" (click)="showCreateLabelInPopover.set(true)">+ Create label</button>
+                  } @else {
+                    <div style="border-top: 1px solid #DFE1E6; padding-top: 10px; margin-top: 8px;">
+                      <div style="font-weight: 600; font-size: 11px; color: #172B4D; margin-bottom: 6px;">Create new label</div>
+                      <input class="field-input" type="text" [(ngModel)]="popoverLabelName" placeholder="New label name" style="font-size: 11px; padding: 6px 8px; margin-bottom: 8px; width: 100%; box-sizing: border-box;">
+                      <div style="display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; align-items: center;">
+                        @for (c of PRESET_COLORS; track c) {
+                          <span [style.background]="c" [style.outline]="popoverLabelColor === c ? '2px solid #0052CC' : 'none'" (click)="popoverLabelColor = c" style="width: 20px; height: 20px; border-radius: 50%; cursor: pointer; display: inline-block; box-sizing: border-box;"></span>
+                        }
+                      </div>
+                      <div style="display: flex; gap: 6px; justify-content: flex-end;">
+                        <button class="btn-secondary btn-sm" style="font-size: 11px; padding: 4px 10px;" (click)="showCreateLabelInPopover.set(false)">Cancel</button>
+                        <button class="btn-primary btn-sm" style="font-size: 11px; padding: 4px 12px;" (click)="createAndAttachLabel()">Save label</button>
+                      </div>
+                    </div>
+                  }
+                </div>
+              }
+            </div>
+          </div>
+          
+          <div class="detail-row">
+            <div class="detail-label">Priority</div>
+            <div class="detail-value priority-val">
+              <span class="priority-icon priority-icon--{{ task()!.priority }}"></span>
+              <select class="borderless-select" [value]="task()!.priority" (change)="onPriorityChange($event)">
+                @for (p of priorities; track p) {
+                  <option [value]="p">{{ p | titlecase }}</option>
+                }
+              </select>
+            </div>
+          </div>
+
+          <div class="detail-row">
+            <div class="detail-label">Due date</div>
+            <div class="detail-value">
+              <input class="borderless-input" type="date" [value]="formatDate(task()!.due_date)" (change)="onDueDateChange($event)">
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <div class="task-timestamps">
+        <p>Created {{ task()!.created_at | date:'medium' }}</p>
+        <p>Updated {{ task()!.updated_at | date:'medium' }}</p>
+      </div>
+
+    </div>
+  </div>
+
+  }
+</div>

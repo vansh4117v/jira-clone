@@ -1,0 +1,185 @@
+@use 'variables' as v;
+
+// ─── Status lozenge ───────────────────────────────────────────────────────────
+// Usage: <span class="lozenge lozenge--todo|in_progress|done">Label</span>
+.lozenge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 24px;
+  padding: 0 v.$sp-1;
+  border-radius: 3px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  line-height: 1;
+
+  &--todo        { background: v.$lozenge-todo-bg; color: v.$lozenge-todo-text; }
+  &--in_progress { background: v.$lozenge-prog-bg; color: v.$lozenge-prog-text; }
+  &--done        { background: v.$lozenge-done-bg; color: v.$lozenge-done-text; }
+
+  &--dropdown::after {
+    content: '';
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M3 4.5l3 3 3-3' stroke='currentColor' stroke-width='1.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: center;
+    opacity: 0.8;
+  }
+}
+
+select.lozenge {
+  border: none;
+  outline: none;
+  cursor: pointer;
+  font-family: inherit;
+
+  option {
+    background: #ffffff;
+    color: v.$color-ink;
+    font-weight: 500;
+    text-transform: none;
+  }
+}
+
+// ─── Label chip (Jira lozenge shape for task labels) ─────────────────────────
+.label-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 3px;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+  line-height: 1;
+  color: v.$color-ink;
+  background: #EBECF0;
+  max-width: 120px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+
+  .chip-remove {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    font-size: 10px;
+    font-weight: 700;
+    cursor: pointer;
+    opacity: 0.7;
+    margin-left: 2px;
+
+    &:hover {
+      opacity: 1;
+      background: rgba(9, 30, 66, 0.15);
+    }
+  }
+}
+
+// ─── Priority icon (small colored flag/dot) ───────────────────────────────────
+// Usage: <span class="priority-icon priority-icon--high"></span>
+.priority-icon {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+
+  &--urgent { background: v.$priority-urgent; }
+  &--high   { background: v.$priority-high;   }
+  &--medium { background: v.$priority-medium;  }
+  &--low    { background: v.$priority-low;     }
+}
+
+// ─── Task row ─────────────────────────────────────────────────────────────────
+// Dense 40px rows. Apply on the clickable row element.
+.task-row-item {
+  display: flex;
+  align-items: center;
+  gap: v.$sp-2;
+  height: 40px;
+  padding: 0 v.$sp-2;
+  border-bottom: 1px solid v.$color-border;
+  background: v.$color-surface;
+  cursor: pointer;
+  outline: none;
+  transition: background 0.1s;
+
+  &:hover, &:focus-visible { background: #F8F9FA; }
+  &:last-child { border-bottom: none; }
+
+  &--subtask {
+    height: 36px;
+    padding-left: v.$sp-4;  // 32px indent
+    background: v.$color-paper;
+    &:hover { background: #EBECF0; }
+  }
+}
+
+// ─── Sidebar nav item ─────────────────────────────────────────────────────────
+.sidebar-nav-item {
+  display: flex;
+  align-items: center;
+  gap: v.$sp-1;
+  height: v.$sp-5;          // 40px
+  padding: 0 v.$sp-2;
+  border-radius: v.$radius-sm;
+  font-size: 14px;
+  font-weight: 400;
+  color: v.$color-ink-muted;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.1s, color 0.1s;
+
+  &:hover { background: rgba(9,30,66,.06); color: v.$color-ink; }
+  &--active {
+    background: rgba(9,30,66,.08);
+    color: v.$color-blue;
+    font-weight: 600;
+  }
+}
+
+// ─── Shared select (styled, cross-browser) ────────────────────────────────────
+.styled-select {
+  font: 14px v.$font;
+  color: v.$color-ink;
+  background: v.$color-surface;
+  border: 1px solid v.$color-border;
+  border-radius: v.$radius-sm;
+  padding: 6px 28px 6px 8px;
+  outline: none;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M2 4l4 4 4-4' stroke='%236B778C' stroke-width='1.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 6px center;
+  cursor: pointer;
+  transition: border-color 0.15s;
+
+  &:focus { border-color: v.$color-blue; box-shadow: 0 0 0 2px rgba(0,82,204,.2); }
+  &:hover { border-color: v.$color-ink-muted; }
+}
+
+// ─── Shared field input ───────────────────────────────────────────────────────
+.field-input {
+  font: 14px v.$font;
+  color: v.$color-ink;
+  background: v.$color-surface;
+  border: 2px solid v.$color-border;
+  border-radius: v.$radius-sm;
+  padding: 6px 8px;
+  outline: none;
+  width: 100%;
+  transition: border-color 0.15s;
+
+  &::placeholder { color: v.$color-ink-subtle; }
+  &:focus { border-color: v.$color-blue; }
+  &.is-error { border-color: v.$color-danger; }
+}

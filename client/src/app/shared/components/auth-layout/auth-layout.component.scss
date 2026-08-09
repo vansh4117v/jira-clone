@@ -1,0 +1,96 @@
+@use '../../../../styles/variables' as v;
+
+.auth-shell { display: flex; min-height: 100vh; }
+
+.auth-panel {
+  width: 40%;
+  background: v.$color-spruce;
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  gap: 2.5rem;
+  padding: 2.5rem 3rem;
+
+  .panel-copy {
+    margin-top: auto;
+    h1 { font: 600 2rem v.$font-heading; line-height: 1.2; margin-bottom: 0.75rem; }
+    p  { font-size: 0.9375rem; color: rgba(255,255,255,.75); line-height: 1.6; max-width: 320px; }
+  }
+
+  .pipeline {
+    display: flex;
+    align-items: center;
+    margin-bottom: auto;
+    padding-top: 1rem;
+
+    .pipe-step { display: flex; flex-direction: column; align-items: center; gap: 0.5rem; }
+    .pipe-step span { font-size: 0.75rem; color: rgba(255,255,255,.65); white-space: nowrap; }
+
+    .pipe-dot {
+      width: 20px; height: 20px;
+      border-radius: 50%;
+      background: rgba(255,255,255,.35);
+      border: 2px solid rgba(255,255,255,.6);
+      &--amber { background: v.$color-amber; border-color: v.$color-amber; }
+    }
+
+    .pipe-line { flex: 1; height: 2px; background: rgba(255,255,255,.3); min-width: 36px; margin-bottom: 1.25rem; }
+  }
+
+  @media (max-width: 860px) { display: none; }
+}
+
+.wordmark {
+  font: 600 1.25rem v.$font-heading;
+  letter-spacing: -0.02em;
+  color: #fff;
+
+  &--mobile {
+    display: none;
+    color: v.$color-spruce;
+    margin-bottom: 1.5rem;
+    @media (max-width: 860px) { display: block; }
+  }
+}
+
+.auth-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem 1rem;
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 380px;
+  background: v.$color-surface;
+  border: 1px solid v.$color-border;
+  border-radius: v.$radius-md;
+  padding: 2rem;
+}
+
+.auth-tabs {
+  display: flex;
+  border-bottom: 1px solid v.$color-border;
+  margin-bottom: 1.75rem;
+
+  .tab {
+    flex: 1;
+    text-align: center;
+    padding: 0.625rem 0;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: v.$color-ink-muted;
+    text-decoration: none;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+    transition: color 0.15s, border-color 0.15s;
+
+    &--active, &:hover { color: v.$color-spruce; }
+    &--active { border-bottom-color: v.$color-spruce; }
+  }
+}
+
+.auth-card .btn-primary { width: 100%; margin-top: 0.5rem; justify-content: center; }

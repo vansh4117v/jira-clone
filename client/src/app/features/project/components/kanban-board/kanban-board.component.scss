@@ -1,0 +1,242 @@
+@use '../../../../../styles/variables' as v;
+@use '../../../../../styles/components';
+
+.kanban-board-wrapper {
+  position: relative;
+  width: 100%;
+}
+
+.kanban-error-toast {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #FFEBE6;
+  color: #DE350B;
+  border: 1px solid #FFBDAD;
+  border-radius: 3px;
+  padding: 8px 12px;
+  font-size: 13px;
+  font-weight: 500;
+  margin-bottom: 16px;
+  animation: fadeIn 0.2s ease-in-out;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(-4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.kanban-board {
+  display: flex;
+  gap: 16px;
+  overflow-x: auto;
+  padding-bottom: 12px;
+  align-items: flex-start;
+  min-height: 480px;
+}
+
+.kanban-column {
+  flex: 1 1 0;
+  min-width: 280px;
+  max-width: 380px;
+  background: #F4F5F7;
+  border-radius: 4px;
+  padding: 10px 10px 12px 10px;
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100vh - 220px);
+  border: 1px solid #DFE1E6;
+}
+
+.column-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 6px 10px 6px;
+  user-select: none;
+}
+
+.column-title {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: #5E6C84;
+  text-transform: uppercase;
+}
+
+.column-count {
+  font-size: 11px;
+  font-weight: 600;
+  color: #6B778C;
+}
+
+.column-drop-list {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 200px;
+  padding: 2px;
+  border-radius: 3px;
+
+  &::-webkit-scrollbar {
+    width: 6px;
+  }
+  &::-webkit-scrollbar-thumb {
+    background: #C1C7D0;
+    border-radius: 3px;
+  }
+}
+
+.empty-column-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 80px;
+  border: 1.5px dashed #C1C7D0;
+  border-radius: 3px;
+  color: #6B778C;
+  font-size: 12px;
+  margin-top: 4px;
+}
+
+// ─── Task Card ─────────────────────────────────────────────────────────────
+.kanban-card {
+  background: #FFFFFF;
+  border: 1px solid #DFE1E6;
+  border-radius: 3px;
+  padding: 10px 12px;
+  cursor: grab;
+  user-select: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  transition: background 0.15s ease, border-color 0.15s ease;
+
+  &:hover {
+    background: #FAFBFC;
+    border-color: #C1C7D0;
+  }
+
+  &:active {
+    cursor: grabbing;
+  }
+}
+
+.card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.card-key {
+  font-size: 11px;
+  font-weight: 600;
+  color: #6B778C;
+  flex-shrink: 0;
+}
+
+.card-labels {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  flex-wrap: wrap;
+
+  .label-chip-more {
+    background: #DFE1E6;
+    color: #42526E;
+    font-size: 10px;
+  }
+}
+
+.card-title {
+  font-size: 13px;
+  font-weight: 500;
+  color: v.$color-ink;
+  line-height: 1.4;
+  word-break: break-word;
+}
+
+.card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 4px;
+  gap: 8px;
+}
+
+.footer-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.footer-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.subtask-chip, .due-date-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: #EBECF0;
+  border-radius: 3px;
+  padding: 2px 6px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #42526E;
+
+  svg {
+    opacity: 0.7;
+  }
+}
+
+.due-date-chip {
+  background: #F4F5F7;
+  font-weight: 500;
+}
+
+// ─── CDK Drag & Drop Styles ────────────────────────────────────────────────
+.cdk-drag-preview {
+  box-sizing: border-box;
+  border-radius: 3px;
+  background: #FFFFFF;
+  border: 1px solid #C1C7D0;
+  padding: 10px 12px;
+  box-shadow: 0 8px 16px -4px rgba(9, 30, 66, 0.25), 0 0 1px rgba(9, 30, 66, 0.31);
+  cursor: grabbing;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+
+  .card-key { font-size: 11px; font-weight: 600; color: #6B778C; }
+  .card-title { font-size: 13px; font-weight: 500; color: v.$color-ink; }
+}
+
+.cdk-drag-placeholder {
+  opacity: 0.4;
+  background: rgba(9, 30, 66, 0.04);
+  border: 2px dashed #C1C7D0;
+  border-radius: 3px;
+  min-height: 70px;
+}
+
+.cdk-drag-animating {
+  transition: transform 250ms cubic-bezier(0, 0, 0.2, 1);
+}
+
+.column-drop-list.cdk-drop-list-dragging .kanban-card:not(.cdk-drag-placeholder) {
+  transition: transform 250ms cubic-bezier(0, 0, 0.2, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cdk-drag-animating,
+  .column-drop-list.cdk-drop-list-dragging .kanban-card:not(.cdk-drag-placeholder) {
+    transition: none;
+  }
+}

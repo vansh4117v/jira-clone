@@ -1,11 +1,59 @@
-import { Component, signal } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { Router, NavigationEnd, ActivatedRoute } from '@angular/router';
+import { filter } from 'rxjs/operators';
+import { AuthService } from './core/services/auth.service';
+import { ProjectService } from './core/services/project.service';
+import { Project } from './core/models/project.model';
 
 @Component({
   selector: 'app-root',
   templateUrl: './app.html',
   standalone: false,
-  styleUrl: './app.scss'
+  styleUrl: './app.scss',
 })
 export class App {
-  protected readonly title = signal('client');
+  private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
+  readonly authService = inject(AuthService);
+  private readonly projectService = inject(ProjectService);
+
+  isAuthRoute = signal(false);
+  currentProjectId = signal<string | null>(null);
+  projects = signal<Project[]>([]);
+
+  user = toSignal(this.authService.currentUser$);
+
+  constructor() {
+    this.authService.currentUser$.subscribe(u => {
+      if (u) {
+        this.loadProjects();
+      } else {
+        this.projects.set([]);
+      }
+    });
+
+    this.router.events.pipe(
+      filter(e => e instanceof NavigationEnd)
+    ).subscribe(() => {
+      this.isAuthRoute.set(
+        this.router.url.startsWith('/auth') || this.router.url.startsWith('/invite')
+      );
+
+      let current = this.route.root;
+      while (current.firstChild) {
+        current = current.firstChild;
+      }
+      this.currentProjectId.set(current.snapshot.paramMap.get('id'));
+    });
+  }
+
+  loadProjects(): void {
+    this.projectService.getProjects().subscribe({
+      next: (list) => this.projects.set(list),
+      error: () => this.projects.set([]),
+    });
+  }
+
+  logout(): void { this.authService.logout(); }
 }

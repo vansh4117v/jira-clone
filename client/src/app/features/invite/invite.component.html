@@ -1,0 +1,36 @@
+<app-auth-layout>
+  <div class="invite-header">
+    <h2 class="invite-title">Project Invitation</h2>
+  </div>
+
+  @if (loading()) {
+    <div class="invite-body">
+      <p>Loading invitation details…</p>
+    </div>
+  } @else if (error()) {
+    <div class="invite-body">
+      <div class="error-box">
+        {{ error() }}
+      </div>
+      <button class="btn-secondary" routerLink="/dashboard" style="margin-top: 16px; width: 100%;">Go to Dashboard</button>
+    </div>
+  } @else if (invitation()) {
+    <div class="invite-body">
+      <p class="invite-message">
+        You've been invited to join <strong>{{ invitation()!.project?.name || 'a project' }}</strong> 
+        by <strong>{{ invitation()!.invited_by_user?.name || 'someone' }}</strong>.
+      </p>
+      
+      <div class="invite-actions">
+        @if (isLoggedIn()) {
+          <button class="btn-primary" (click)="acceptInvite()" [disabled]="accepting()">
+            @if (accepting()) { Accepting… } @else { Accept invite }
+          </button>
+        } @else {
+          <button class="btn-primary" (click)="saveTokenAndRedirect('login')">Log in to accept</button>
+          <button class="btn-secondary" (click)="saveTokenAndRedirect('signup')">Create account to accept</button>
+        }
+      </div>
+    </div>
+  }
+</app-auth-layout>

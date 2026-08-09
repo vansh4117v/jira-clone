@@ -1,0 +1,16 @@
+@if (interactive) {
+  <select
+    class="lozenge lozenge--{{ status }} lozenge--dropdown"
+    [value]="status"
+    (click)="onSelectClick($event)"
+    (change)="onSelectChange($event)"
+  >
+    <option value="todo">todo</option>
+    <option value="in_progress">in_progress</option>
+    <option value="done">done</option>
+  </select>
+} @else {
+  <span class="lozenge lozenge--{{ status }}">
+    {{ status }}
+  </span>
+}

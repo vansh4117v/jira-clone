@@ -35,7 +35,10 @@ class TaskResponse(TaskBase):
     project_id: int
     created_by: int
     parent_id: Optional[int] = None
+    created_at: datetime
+    updated_at: datetime
     labels: list[LabelResponse] = Field(default_factory=list)
+
 
 class TaskResponseWithSubtasks(TaskResponse):
     children: Optional[list["TaskResponse"]] = Field(default_factory=list)

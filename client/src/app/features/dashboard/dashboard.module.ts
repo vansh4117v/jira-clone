@@ -1,10 +1,17 @@
 import { NgModule } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { ReactiveFormsModule } from '@angular/forms';
 import { RouterModule, Routes } from '@angular/router';
-import { SharedModule } from '../../shared/shared.module';
+import { DashboardComponent } from './dashboard.component';
+import { ProjectService } from '../../core/services/project.service';
 
-const routes: Routes = [];
+const routes: Routes = [
+  { path: '', component: DashboardComponent },
+];
 
 @NgModule({
-  imports: [SharedModule, RouterModule.forChild(routes)],
+  declarations: [DashboardComponent],
+  imports: [CommonModule, ReactiveFormsModule, RouterModule.forChild(routes)],
+  providers: [ProjectService],
 })
 export class DashboardModule {}
