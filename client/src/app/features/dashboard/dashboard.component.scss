@@ -13,7 +13,11 @@
   justify-content: space-between;
   margin-bottom: v.$sp-3;
 
-  h1 { font: 500 20px v.$font; color: v.$color-ink; margin: 0; }
+  h1 {
+    font: 500 20px v.$font;
+    color: v.$color-ink;
+    margin: 0;
+  }
 }
 
 .grid {
@@ -34,15 +38,20 @@
   outline: none;
   transition: background 0.15s;
 
-  &:hover, &:focus-visible {
+  &:hover,
+  &:focus-visible {
     background: #FAFBFC;
   }
 
-  &--skeleton { cursor: default; pointer-events: none; }
+  &--skeleton {
+    cursor: default;
+    pointer-events: none;
+  }
 }
 
 .card-avatar {
-  width: 32px; height: 32px;
+  width: 32px;
+  height: 32px;
   border-radius: 3px;
   background: v.$color-blue;
   color: #fff;
@@ -71,7 +80,10 @@
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
-  &--empty { font-style: italic; }
+
+  &--empty {
+    font-style: italic;
+  }
 }
 
 .card-meta {
@@ -83,19 +95,36 @@
 
 // Skeleton
 @keyframes shimmer {
-  from { background-position: -400px 0; }
-  to   { background-position:  400px 0; }
+  from {
+    background-position: -400px 0;
+  }
+
+  to {
+    background-position: 400px 0;
+  }
 }
 
-.skeleton-title, .skeleton-line {
+.skeleton-title,
+.skeleton-line {
   border-radius: 2px;
   background: linear-gradient(90deg, v.$color-border 25%, #ebebeb 50%, v.$color-border 75%);
   background-size: 800px 100%;
   animation: shimmer 1.4s infinite linear;
 }
 
-.skeleton-title { height: 14px; width: 65%; margin-bottom: 4px; }
-.skeleton-line  { height: 10px; &--short { width: 45%; } }
+.skeleton-title {
+  height: 14px;
+  width: 65%;
+  margin-bottom: 4px;
+}
+
+.skeleton-line {
+  height: 10px;
+
+  &--short {
+    width: 45%;
+  }
+}
 
 // Empty state
 .empty-state {
@@ -109,21 +138,51 @@
   background: v.$color-surface;
   border: 1px dashed v.$color-border;
   border-radius: 3px;
-  
-  svg { color: v.$color-border; margin-bottom: v.$sp-1; }
+
+  svg {
+    color: v.$color-border;
+    margin-bottom: v.$sp-1;
+  }
 }
 
-.empty-title { font: 500 16px v.$font; color: v.$color-ink; margin: 0; }
-.empty-sub { font-size: 14px; margin-bottom: v.$sp-2; }
+.empty-title {
+  font: 500 16px v.$font;
+  color: v.$color-ink;
+  margin: 0;
+}
+
+.empty-sub {
+  font-size: 14px;
+  margin-bottom: v.$sp-2;
+}
 
 // Modal
-@keyframes fade-in  { from { opacity: 0; } to { opacity: 1; } }
-@keyframes slide-up { from { transform: translateY(12px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes slide-up {
+  from {
+    transform: translateY(12px);
+    opacity: 0;
+  }
+
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
 
 .modal-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(9,30,66,0.54);
+  background: rgba(9, 30, 66, 0.54);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -138,7 +197,7 @@
   width: 100%;
   max-width: 600px;
   padding: v.$sp-3;
-  box-shadow: 0 8px 16px -4px rgba(9,30,66,0.25), 0 0 1px rgba(9,30,66,0.31);
+  box-shadow: 0 8px 16px -4px rgba(9, 30, 66, 0.25), 0 0 1px rgba(9, 30, 66, 0.31);
   animation: slide-up 0.18s ease;
 }
 
@@ -147,7 +206,12 @@
   align-items: center;
   justify-content: space-between;
   margin-bottom: v.$sp-3;
-  h2 { font: 500 20px v.$font; color: v.$color-ink; margin: 0; }
+
+  h2 {
+    font: 500 20px v.$font;
+    color: v.$color-ink;
+    margin: 0;
+  }
 }
 
 .modal-close {
@@ -157,7 +221,15 @@
   cursor: pointer;
   padding: 4px;
   transition: color 0.15s;
-  &:hover { color: v.$color-ink; }
+
+  &:hover {
+    color: v.$color-ink;
+  }
 }
 
-.modal-actions { display: flex; justify-content: flex-end; gap: v.$sp-1; margin-top: v.$sp-3; }
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: v.$sp-1;
+  margin-top: v.$sp-3;
+}

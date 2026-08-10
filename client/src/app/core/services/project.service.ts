@@ -1,6 +1,6 @@
 import { inject, Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { BehaviorSubject, Observable, tap } from 'rxjs';
 import { Project } from '../models/project.model';
 import { Invitation } from '../models/invitation.model';
 import { environment } from '../../../environments/environment';
@@ -18,9 +18,22 @@ export interface ProjectMember {
 export class ProjectService {
   private readonly http = inject(HttpClient);
   private readonly apiUrl = environment.apiUrl;
+  private readonly projectsSubject = new BehaviorSubject<Project[]>([]);
+
+  readonly projects$ = this.projectsSubject.asObservable();
 
   getProjects(): Observable<Project[]> {
-    return this.http.get<Project[]>(`${this.apiUrl}/projects`);
+    return this.http.get<Project[]>(`${this.apiUrl}/projects`).pipe(
+      tap((projects) => this.projectsSubject.next(projects))
+    );
+  }
+
+  refreshProjects(): Observable<Project[]> {
+    return this.getProjects();
+  }
+
+  clearProjects(): void {
+    this.projectsSubject.next([]);
   }
 
   getProject(id: number): Observable<Project> {
@@ -28,7 +41,12 @@ export class ProjectService {
   }
 
   createProject(name: string, description: string): Observable<Project> {
-    return this.http.post<Project>(`${this.apiUrl}/projects`, { name, description });
+    return this.http.post<Project>(`${this.apiUrl}/projects`, { name, description }).pipe(
+      tap((project) => {
+        const current = this.projectsSubject.value;
+        this.projectsSubject.next([project, ...current]);
+      })
+    );
   }
 
   updateProject(id: number, data: { name?: string; description?: string }): Observable<Project> {

@@ -27,17 +27,21 @@ export class DashboardComponent implements OnInit {
   });
 
   ngOnInit(): void {
+    this.projectService.projects$.subscribe((projects) => {
+      this.projects.set(projects);
+    });
+
     this.loadProjects();
   }
 
   loadProjects(): void {
     this.loading.set(true);
-    this.projectService.getProjects().subscribe({
-      next: (projects: Project[]) => {
-        this.projects.set(projects);
+    this.projectService.refreshProjects().subscribe({
+      next: () => this.loading.set(false),
+      error: () => {
+        this.projectService.clearProjects();
         this.loading.set(false);
       },
-      error: () => this.loading.set(false),
     });
   }
 

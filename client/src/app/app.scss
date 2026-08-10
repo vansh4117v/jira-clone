@@ -76,14 +76,18 @@
     background: #EBECF0;
     color: #172B4D;
 
-    .nav-icon { color: #172B4D; }
+    .nav-icon {
+      color: #172B4D;
+    }
   }
 
   &--active {
     background: #DEEBFF;
     color: #0052CC;
 
-    .nav-icon { color: #0052CC; }
+    .nav-icon {
+      color: #0052CC;
+    }
 
     .project-badge {
       background: #0052CC;

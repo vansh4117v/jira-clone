@@ -1,4 +1,4 @@
-import { Component, inject, Input, signal } from '@angular/core';
+import { Component, EventEmitter, inject, Input, Output, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { CdkDragDrop, moveItemInArray } from '@angular/cdk/drag-drop';
 import { Task } from '../../../../core/models/task.model';
@@ -17,8 +17,13 @@ export class KanbanBoardComponent {
 
   @Input() projectId = 0;
   @Input() members: ProjectMember[] = [];
+  @Output() createTask = new EventEmitter<string>();
 
   errorMessage = signal<string | null>(null);
+
+  onCreateTask(status: string): void {
+    this.createTask.emit(status);
+  }
 
   readonly columns = [
     { id: 'todoList',       key: 'todo',        label: 'TO DO' },

@@ -1,7 +1,7 @@
 import { Component, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { Router, NavigationEnd, ActivatedRoute } from '@angular/router';
-import { filter } from 'rxjs/operators';
+import { filter, tap } from 'rxjs/operators';
 import { AuthService } from './core/services/auth.service';
 import { ProjectService } from './core/services/project.service';
 import { Project } from './core/models/project.model';
@@ -25,11 +25,13 @@ export class App {
   user = toSignal(this.authService.currentUser$);
 
   constructor() {
+    this.projectService.projects$.subscribe((list) => this.projects.set(list));
+
     this.authService.currentUser$.subscribe(u => {
       if (u) {
         this.loadProjects();
       } else {
-        this.projects.set([]);
+        this.projectService.clearProjects();
       }
     });
 
@@ -49,9 +51,8 @@ export class App {
   }
 
   loadProjects(): void {
-    this.projectService.getProjects().subscribe({
-      next: (list) => this.projects.set(list),
-      error: () => this.projects.set([]),
+    this.projectService.refreshProjects().subscribe({
+      error: () => this.projectService.clearProjects(),
     });
   }
 

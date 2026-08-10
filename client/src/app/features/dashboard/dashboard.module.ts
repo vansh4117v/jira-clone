@@ -12,6 +12,6 @@ const routes: Routes = [
 @NgModule({
   declarations: [DashboardComponent],
   imports: [CommonModule, ReactiveFormsModule, RouterModule.forChild(routes)],
-  providers: [ProjectService],
+
 })
-export class DashboardModule {}
+export class DashboardModule { }

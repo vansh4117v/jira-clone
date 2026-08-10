@@ -19,4 +19,4 @@ import { SharedModule } from './shared/shared.module';
   ],
   bootstrap: [App],
 })
-export class AppModule {}
+export class AppModule { }

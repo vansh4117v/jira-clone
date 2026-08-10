@@ -12,7 +12,6 @@ export class AvatarComponent {
   @Input() name?: string | null;
   @Input() size: 'small' | 'medium' | 'large' = 'small';
   @Input() unassigned = false;
-  @Input() title?: string | null;
 
   get initials(): string {
     if (!this.name || !this.name.trim()) return '?';

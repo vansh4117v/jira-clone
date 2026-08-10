@@ -51,11 +51,11 @@ export class ProjectDetailComponent implements OnInit {
   createError = signal<string | null>(null);
 
   taskForm = this.fb.group({
-    title:       ['', [Validators.required]],
+    title: ['', [Validators.required]],
     description: [''],
-    priority:    ['medium'],
+    priority: ['medium'],
     assignee_id: [null as number | null],
-    due_date:    [''],
+    due_date: [''],
   });
 
   // Invite Modal
@@ -67,21 +67,28 @@ export class ProjectDetailComponent implements OnInit {
 
   readonly priorities = ['low', 'medium', 'high', 'urgent'];
   readonly sections = [
-    { key: 'todo',        label: 'To do',       cls: 'todo' },
-    { key: 'in_progress', label: 'In progress',  cls: 'inprogress' },
-    { key: 'done',        label: 'Done',          cls: 'done' },
+    { key: 'todo', label: 'To do', cls: 'todo' },
+    { key: 'in_progress', label: 'In progress', cls: 'inprogress' },
+    { key: 'done', label: 'Done', cls: 'done' },
   ];
 
   // Active View mode ('board' | 'list')
   activeView = signal<'list' | 'board'>('board');
 
   ngOnInit(): void {
-    this.projectId = Number(this.route.snapshot.paramMap.get('id'));
+    // this.projectId = Number(this.route.snapshot.paramMap.get('id'));
     const viewParam = this.route.snapshot.queryParamMap.get('view');
     if (viewParam === 'list' || viewParam === 'board') {
       this.activeView.set(viewParam);
     }
-    this.state.loadProject(this.projectId);
+    // this.state.loadProject(this.projectId);
+    this.route.paramMap.subscribe(params => {
+      const id = Number(params.get('id'));
+      if (!isNaN(id)) {
+        this.projectId = id;
+        this.state.loadProject(id);
+      }
+    });
   }
 
   setView(view: 'list' | 'board'): void {
@@ -152,12 +159,12 @@ export class ProjectDetailComponent implements OnInit {
 
     const v = this.taskForm.value;
     const data = {
-      title:       v.title!,
+      title: v.title!,
       description: v.description || undefined,
-      priority:    v.priority    || 'medium',
+      priority: v.priority || 'medium',
       assignee_id: v.assignee_id || null,
-      due_date:    v.due_date    || null,
-      status:      this.modalStatus(),
+      due_date: v.due_date || null,
+      status: this.modalStatus(),
     };
 
     this.state.createTask(data).subscribe({
@@ -221,7 +228,7 @@ export class ProjectDetailComponent implements OnInit {
   }
 
   tasksForSection(key: string): Task[] {
-    if (key === 'todo')        return this.state.todo();
+    if (key === 'todo') return this.state.todo();
     if (key === 'in_progress') return this.state.inProgress();
     return this.state.done();
   }

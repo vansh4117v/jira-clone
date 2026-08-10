@@ -14,9 +14,16 @@
   a {
     color: v.$color-blue;
     text-decoration: none;
-    &:hover { text-decoration: underline; }
+
+    &:hover {
+      text-decoration: underline;
+    }
   }
-  .sep { margin: 0 4px; color: v.$color-ink-subtle; }
+
+  .sep {
+    margin: 0 4px;
+    color: v.$color-ink-subtle;
+  }
 }
 
 .settings-header {
@@ -31,6 +38,7 @@
     color: v.$color-ink;
     margin: 0 0 4px 0;
   }
+
   .muted-text {
     color: v.$color-ink-muted;
     font-size: 13px;
@@ -55,7 +63,10 @@
     border-bottom: 2px solid transparent;
     margin-bottom: -2px;
 
-    &:hover { color: v.$color-blue; }
+    &:hover {
+      color: v.$color-blue;
+    }
+
     &.active {
       color: v.$color-blue;
       border-bottom-color: v.$color-blue;
@@ -89,7 +100,9 @@
       text-transform: uppercase;
     }
 
-    .required { color: v.$color-danger; }
+    .required {
+      color: v.$color-danger;
+    }
   }
 }
 
@@ -146,8 +159,16 @@
     display: flex;
     flex-direction: column;
 
-    .name { font-weight: 600; font-size: 14px; color: v.$color-ink; }
-    .email { font-size: 12px; color: v.$color-ink-muted; }
+    .name {
+      font-weight: 600;
+      font-size: 14px;
+      color: v.$color-ink;
+    }
+
+    .email {
+      font-size: 12px;
+      color: v.$color-ink-muted;
+    }
   }
 
   .role-badge {
@@ -165,14 +186,19 @@
   border-top: 1px solid v.$color-border;
   padding-top: v.$sp-3;
 
-  h3 { font-size: 15px; margin: 0 0 4px 0; }
+  h3 {
+    font-size: 15px;
+    margin: 0 0 4px 0;
+  }
 
   .invite-form {
     display: flex;
     gap: 8px;
     margin-top: 12px;
 
-    .field-input { flex: 1; }
+    .field-input {
+      flex: 1;
+    }
   }
 }
 
@@ -203,7 +229,10 @@
   border-top: 1px solid v.$color-border;
   padding-top: v.$sp-3;
 
-  h3 { font-size: 15px; margin: 0 0 12px 0; }
+  h3 {
+    font-size: 15px;
+    margin: 0 0 12px 0;
+  }
 
   .swatches-row {
     display: flex;

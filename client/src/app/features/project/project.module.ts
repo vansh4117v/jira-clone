@@ -7,15 +7,14 @@ import { ProjectDetailComponent } from './project-detail.component';
 import { TaskDetailComponent } from './task-detail.component';
 import { ProjectSettingsComponent } from './project-settings.component';
 import { KanbanBoardComponent } from './components/kanban-board/kanban-board.component';
-import { ProjectService } from '../../core/services/project.service';
 import { TaskService } from '../../core/services/task.service';
 
 import { SharedModule } from '../../shared/shared.module';
 
 const routes: Routes = [
-  { path: ':id',               component: ProjectDetailComponent },
-  { path: ':id/settings',      component: ProjectSettingsComponent },
-  { path: ':id/tasks/:taskId', component: TaskDetailComponent   },
+  { path: ':id', component: ProjectDetailComponent },
+  { path: ':id/settings', component: ProjectSettingsComponent },
+  { path: ':id/tasks/:taskId', component: TaskDetailComponent },
 ];
 
 @NgModule({
@@ -33,6 +32,6 @@ const routes: Routes = [
     SharedModule,
     RouterModule.forChild(routes),
   ],
-  providers: [ProjectService, TaskService],
+  providers: [TaskService],
 })
-export class ProjectModule {}
+export class ProjectModule { }

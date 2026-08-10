@@ -1,128 +1,130 @@
 <div class="settings-page">
   @if (loading()) {
-    <div class="loading">Loading project settings…</div>
+  <div class="loading">Loading project settings…</div>
   } @else {
-    <nav class="breadcrumbs">
-      <a [routerLink]="['/projects', projectId]">Projects</a> <span class="sep">/</span>
-      <a [routerLink]="['/projects', projectId]">{{ project()?.name }}</a> <span class="sep">/</span>
-      <span>Settings</span>
-    </nav>
+  <nav class="breadcrumbs">
+    <a [routerLink]="['/projects', projectId]">Projects</a> <span class="sep">/</span>
+    <a [routerLink]="['/projects', projectId]">{{ project()?.name }}</a> <span class="sep">/</span>
+    <span>Settings</span>
+  </nav>
 
-    <div class="settings-header">
-      <div class="header-main">
-        <h1>Project Settings</h1>
-        <p class="muted-text">Manage project details, team members, invitations, and labels.</p>
+  <div class="settings-header">
+    <div class="header-main">
+      <h1>Project Settings</h1>
+      <p class="muted-text">Manage project details, team members, invitations, and labels.</p>
+    </div>
+    <button class="btn-secondary btn-sm" (click)="goBackToBoard()">← Back to board</button>
+  </div>
+
+  <div class="settings-tabs">
+    <button class="tab-btn" [class.active]="activeTab() === 'details'" (click)="activeTab.set('details')">
+      Details & Description
+    </button>
+    <button class="tab-btn" [class.active]="activeTab() === 'members'" (click)="activeTab.set('members')">
+      Members & Invites ({{ members().length }})
+    </button>
+    <button class="tab-btn" [class.active]="activeTab() === 'labels'" (click)="activeTab.set('labels')">
+      Labels ({{ labels().length }})
+    </button>
+  </div>
+
+  <div class="settings-content">
+    @if (activeTab() === 'details') {
+    <div class="settings-card">
+      <h2>Project Details</h2>
+      <form [formGroup]="detailsForm" (ngSubmit)="saveDetails()">
+        <div class="field">
+          <label for="p-name">Project Name <span class="required">*</span></label>
+          <input class="field-input" id="p-name" type="text" formControlName="name">
+        </div>
+
+        <div class="field">
+          <label for="p-desc">Project Description</label>
+          <textarea class="field-input" id="p-desc" formControlName="description" rows="4"
+            placeholder="Add detailed project goals, links, or context…"></textarea>
+        </div>
+
+        @if (detailsError()) { <p class="server-error">{{ detailsError() }}</p> }
+        @if (detailsSuccess()) { <p class="success-message">Project details updated successfully!</p> }
+
+        <div class="form-actions">
+          <button type="submit" class="btn-primary" [disabled]="savingDetails()">
+            @if (savingDetails()) { Saving… } @else { Save changes }
+          </button>
+        </div>
+      </form>
+    </div>
+    }
+
+    @if (activeTab() === 'members') {
+    <div class="settings-card">
+      <h2>Team Members</h2>
+      <div class="members-list">
+        @for (m of members(); track m.id) {
+        <div class="member-item">
+          <app-avatar [name]="m.user.name" size="medium"></app-avatar>
+          <div class="member-info">
+            <span class="name">{{ m.user.name }}</span>
+            <span class="email">{{ m.user.email }}</span>
+          </div>
+          <span class="role-badge">{{ m.role }}</span>
+        </div>
+        }
       </div>
-      <button class="btn-secondary btn-sm" (click)="goBackToBoard()">← Back to board</button>
-    </div>
 
-    <div class="settings-tabs">
-      <button class="tab-btn" [class.active]="activeTab() === 'details'" (click)="activeTab.set('details')">
-        Details & Description
-      </button>
-      <button class="tab-btn" [class.active]="activeTab() === 'members'" (click)="activeTab.set('members')">
-        Members & Invites ({{ members().length }})
-      </button>
-      <button class="tab-btn" [class.active]="activeTab() === 'labels'" (click)="activeTab.set('labels')">
-        Labels ({{ labels().length }})
-      </button>
-    </div>
-
-    <div class="settings-content">
-      @if (activeTab() === 'details') {
-        <div class="settings-card">
-          <h2>Project Details</h2>
-          <form [formGroup]="detailsForm" (ngSubmit)="saveDetails()">
-            <div class="field">
-              <label for="p-name">Project Name <span class="required">*</span></label>
-              <input class="field-input" id="p-name" type="text" formControlName="name">
-            </div>
-
-            <div class="field">
-              <label for="p-desc">Project Description</label>
-              <textarea class="field-input" id="p-desc" formControlName="description" rows="4" placeholder="Add detailed project goals, links, or context…"></textarea>
-            </div>
-
-            @if (detailsError()) { <p class="server-error">{{ detailsError() }}</p> }
-            @if (detailsSuccess()) { <p class="success-message">Project details updated successfully!</p> }
-
-            <div class="form-actions">
-              <button type="submit" class="btn-primary" [disabled]="savingDetails()">
-                @if (savingDetails()) { Saving… } @else { Save changes }
-              </button>
-            </div>
-          </form>
+      <div class="invite-section">
+        <h3>Invite New Member</h3>
+        <p class="muted-text">Send an email invitation link to join this project.</p>
+        <div class="invite-form">
+          <input class="field-input" type="email" [formControl]="inviteEmail" placeholder="colleague@example.com">
+          <button class="btn-primary btn-sm" (click)="submitInvite()" [disabled]="inviting()">
+            @if (inviting()) { Sending… } @else { Send invite }
+          </button>
         </div>
-      }
+        @if (inviteError()) { <p class="server-error" style="margin-top: 8px;">{{ inviteError() }}</p> }
+        @if (inviteSuccess()) { <p class="success-message" style="margin-top: 8px;">Invitation sent successfully!</p> }
+      </div>
+    </div>
+    }
 
-      @if (activeTab() === 'members') {
-        <div class="settings-card">
-          <h2>Team Members</h2>
-          <div class="members-list">
-            @for (m of members(); track m.id) {
-              <div class="member-item">
-                <app-avatar [name]="m.user.name" size="medium"></app-avatar>
-                <div class="member-info">
-                  <span class="name">{{ m.user.name }}</span>
-                  <span class="email">{{ m.user.email }}</span>
-                </div>
-                <span class="role-badge">{{ m.role }}</span>
-              </div>
+    @if (activeTab() === 'labels') {
+    <div class="settings-card">
+      <h2>Project Labels</h2>
+      <p class="muted-text">Labels help categorize and filter issues across your project.</p>
+
+      <div class="labels-grid">
+        @for (l of labels(); track l.id) {
+        <div class="label-row">
+          <app-label-chip [name]="l.name" [color]="l.color"></app-label-chip>
+          <button class="btn-danger btn-sm" (click)="deleteLabel(l.id)">Delete</button>
+        </div>
+        } @empty {
+        <p class="empty-text">No labels created for this project yet.</p>
+        }
+      </div>
+
+      <div class="create-label-card">
+        <h3>+ Create New Label</h3>
+        <div class="field">
+          <label>Label Name</label>
+          <input class="field-input" type="text" [(ngModel)]="newLabelName" placeholder="e.g. bug, frontend, backend">
+        </div>
+        <div class="field">
+          <label>Color Swatch</label>
+          <div class="swatches-row">
+            @for (c of PRESET_COLORS; track c) {
+            <span class="color-swatch" [style.background]="c" [class.selected]="newLabelColor === c"
+              (click)="newLabelColor = c"></span>
             }
           </div>
-
-          <div class="invite-section">
-            <h3>Invite New Member</h3>
-            <p class="muted-text">Send an email invitation link to join this project.</p>
-            <div class="invite-form">
-              <input class="field-input" type="email" [formControl]="inviteEmail" placeholder="colleague@example.com">
-              <button class="btn-primary btn-sm" (click)="submitInvite()" [disabled]="inviting()">
-                @if (inviting()) { Sending… } @else { Send invite }
-              </button>
-            </div>
-            @if (inviteError()) { <p class="server-error" style="margin-top: 8px;">{{ inviteError() }}</p> }
-            @if (inviteSuccess()) { <p class="success-message" style="margin-top: 8px;">Invitation sent successfully!</p> }
-          </div>
         </div>
-      }
-
-      @if (activeTab() === 'labels') {
-        <div class="settings-card">
-          <h2>Project Labels</h2>
-          <p class="muted-text">Labels help categorize and filter issues across your project.</p>
-
-          <div class="labels-grid">
-            @for (l of labels(); track l.id) {
-              <div class="label-row">
-                <app-label-chip [name]="l.name" [color]="l.color"></app-label-chip>
-                <button class="btn-danger btn-sm" (click)="deleteLabel(l.id)">Delete</button>
-              </div>
-            } @empty {
-              <p class="empty-text">No labels created for this project yet.</p>
-            }
-          </div>
-
-          <div class="create-label-card">
-            <h3>+ Create New Label</h3>
-            <div class="field">
-              <label>Label Name</label>
-              <input class="field-input" type="text" [(ngModel)]="newLabelName" placeholder="e.g. bug, frontend, backend">
-            </div>
-            <div class="field">
-              <label>Color Swatch</label>
-              <div class="swatches-row">
-                @for (c of PRESET_COLORS; track c) {
-                  <span class="color-swatch" [style.background]="c" [class.selected]="newLabelColor === c" (click)="newLabelColor = c"></span>
-                }
-              </div>
-            </div>
-            @if (labelError()) { <p class="server-error">{{ labelError() }}</p> }
-            <button class="btn-primary btn-sm" (click)="submitCreateLabel()" [disabled]="creatingLabel()">
-              @if (creatingLabel()) { Creating… } @else { Create label }
-            </button>
-          </div>
-        </div>
-      }
+        @if (labelError()) { <p class="server-error">{{ labelError() }}</p> }
+        <button class="btn-primary btn-sm" (click)="submitCreateLabel()" [disabled]="creatingLabel()">
+          @if (creatingLabel()) { Creating… } @else { Create label }
+        </button>
+      </div>
     </div>
+    }
+  </div>
   }
 </div>

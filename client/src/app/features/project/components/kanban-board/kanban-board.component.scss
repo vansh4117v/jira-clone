@@ -22,8 +22,15 @@
 }
 
 @keyframes fadeIn {
-  from { opacity: 0; transform: translateY(-4px); }
-  to   { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .kanban-board {
@@ -51,9 +58,16 @@
 .column-header {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 6px;
   padding: 4px 6px 10px 6px;
   user-select: none;
+}
+
+.column-header-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
 }
 
 .column-title {
@@ -70,6 +84,57 @@
   color: #6B778C;
 }
 
+.kanban-header-add-btn {
+  background: transparent;
+  border: none;
+  color: #5E6C84;
+  cursor: pointer;
+  padding: 4px;
+  border-radius: 3px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s ease, color 0.15s ease;
+
+  &:hover {
+    background: rgba(9, 30, 66, 0.08);
+    color: #172B4D;
+  }
+}
+
+.column-footer {
+  margin-top: 8px;
+}
+
+.kanban-create-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  padding: 6px 10px;
+  background: transparent;
+  border: none;
+  border-radius: 3px;
+  color: #5E6C84;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+
+  svg {
+    opacity: 0.7;
+  }
+
+  &:hover {
+    background: rgba(9, 30, 66, 0.08);
+    color: #172B4D;
+
+    svg {
+      opacity: 1;
+    }
+  }
+}
+
 .column-drop-list {
   flex: 1;
   overflow-y: auto;
@@ -83,6 +148,7 @@
   &::-webkit-scrollbar {
     width: 6px;
   }
+
   &::-webkit-scrollbar-thumb {
     background: #C1C7D0;
     border-radius: 3px;
@@ -180,7 +246,8 @@
   margin-left: auto;
 }
 
-.subtask-chip, .due-date-chip {
+.subtask-chip,
+.due-date-chip {
   display: inline-flex;
   align-items: center;
   gap: 4px;
@@ -214,8 +281,17 @@
   flex-direction: column;
   gap: 8px;
 
-  .card-key { font-size: 11px; font-weight: 600; color: #6B778C; }
-  .card-title { font-size: 13px; font-weight: 500; color: v.$color-ink; }
+  .card-key {
+    font-size: 11px;
+    font-weight: 600;
+    color: #6B778C;
+  }
+
+  .card-title {
+    font-size: 13px;
+    font-weight: 500;
+    color: v.$color-ink;
+  }
 }
 
 .cdk-drag-placeholder {
@@ -235,6 +311,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+
   .cdk-drag-animating,
   .column-drop-list.cdk-drop-list-dragging .kanban-card:not(.cdk-drag-placeholder) {
     transition: none;

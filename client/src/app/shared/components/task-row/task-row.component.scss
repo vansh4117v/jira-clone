@@ -11,10 +11,18 @@
   margin-bottom: -1px;
   cursor: pointer;
   position: relative;
-  
-  &:hover { background: #F4F5F7; }
-  
-  &.blocked { background: #FFEBE6; &:hover { background: #FFD2CC; } }
+
+  &:hover {
+    background: #F4F5F7;
+  }
+
+  &.blocked {
+    background: #FFEBE6;
+
+    &:hover {
+      background: #FFD2CC;
+    }
+  }
 }
 
 .issue-left {
@@ -33,9 +41,14 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  
-  &.task-icon { background: v.$color-blue; }
-  &.subtask-icon { background: v.$color-teal; }
+
+  &.task-icon {
+    background: v.$color-blue;
+  }
+
+  &.subtask-icon {
+    background: v.$color-teal;
+  }
 }
 
 .issue-key {
@@ -83,7 +96,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  
+
   &.unassigned {
     background: #DFE1E6;
     color: #6B778C;
@@ -93,6 +106,7 @@
 
 .issue-row--subtask {
   padding-left: 32px;
+
   .subtask-connector {
     position: absolute;
     left: 14px;
