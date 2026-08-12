@@ -29,10 +29,15 @@ class TaskUpdate(BaseModel):
     parent_id: Optional[int] = None
 
 
+class TaskSprintUpdate(BaseModel):
+    sprint_id: Optional[int] = None
+
+
 class TaskResponse(TaskBase):
     model_config = ConfigDict(from_attributes=True)
     id: int
     project_id: int
+    sprint_id: Optional[int] = None
     created_by: int
     parent_id: Optional[int] = None
     created_at: datetime
@@ -42,3 +47,4 @@ class TaskResponse(TaskBase):
 
 class TaskResponseWithSubtasks(TaskResponse):
     children: Optional[list["TaskResponse"]] = Field(default_factory=list)
+

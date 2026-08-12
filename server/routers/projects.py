@@ -10,6 +10,7 @@ from dependencies.dependencies import (
     get_invitation_service,
     get_label_service,
     get_project_service,
+    get_sprint_service,
     get_task_service,
 )
 from exceptions.exceptions import BadRequestError, ForbiddenError, NotFoundError
@@ -23,10 +24,12 @@ from schemas.projects import (
     ProjectResponse,
     ProjectUpdate,
 )
+from schemas.sprint import SprintCreate, SprintResponse
 from schemas.tasks import TaskCreate, TaskResponse
 from services.invitations import InvitationService
 from services.label import LabelService
 from services.projects import ProjectService
+from services.sprint import SprintService
 from services.tasks import TaskService
 
 router = APIRouter()
@@ -37,9 +40,6 @@ async def get_projects(
     current_user: CurrentUser,
     project_service: Annotated[ProjectService, Depends(get_project_service)],
 ):
-    """
-    Get all projects for the current user (where user is owner or member).
-    """
     return project_service.get_projects_for_user(current_user.id)
 
 
@@ -49,9 +49,6 @@ async def create_project(
     current_user: CurrentUser,
     project_service: Annotated[ProjectService, Depends(get_project_service)],
 ):
-    """
-    Create a new project for the current user.
-    """
     return project_service.create_project(
         name=project_data.name,
         description=project_data.description,
@@ -65,9 +62,6 @@ async def create_project(
 async def get_project(
     project: checkProjectMembership,
 ):
-    """
-    Get a specific project by ID for the current user.
-    """
     return project
 
 
@@ -79,9 +73,6 @@ async def update_project(
     project_data: ProjectUpdate,
     project_service: Annotated[ProjectService, Depends(get_project_service)],
 ):
-    """
-    Update a specific project by ID (owner only).
-    """
     updated_project = project_service.update_project(
         project=project,
         name=project_data.name,
@@ -97,9 +88,6 @@ async def delete_project(
     project: checkProjectOwnership,
     project_service: Annotated[ProjectService, Depends(get_project_service)],
 ):
-    """
-    Delete a specific project by ID (owner only).
-    """
     deleted_project = project_service.delete_project(project=project)
     return deleted_project
 
@@ -113,9 +101,6 @@ async def get_project_members(
     project: checkProjectMembership,
     project_service: Annotated[ProjectService, Depends(get_project_service)],
 ):
-    """
-    Get all members of a specific project.
-    """
     return project_service.get_project_members(project_id=project.id)
 
 
@@ -129,9 +114,6 @@ async def remove_project_member(
     user_id: int,
     project_service: Annotated[ProjectService, Depends(get_project_service)],
 ):
-    """
-    Remove a member from a specific project (owner only).
-    """
     if project.created_by == user_id:
         raise BadRequestError("Cannot remove the project owner")
 
@@ -154,9 +136,6 @@ async def create_invitation(
     project: checkProjectOwnership,
     invitation_service: Annotated[InvitationService, Depends(get_invitation_service)],
 ):
-    """
-    Create a new invitation. Only project owner can send invitations.
-    """
     result = await invitation_service.create_invitation(
         invitation_data, project, current_user
     )
@@ -178,10 +157,8 @@ async def get_project_tasks(
     created_by: int | None = Query(None),
     parent_id: int | None = Query(None),
     include_subtasks: bool = Query(False),
+    sprint_id: int | None = Query(None),
 ):
-    """
-    Get all tasks for a specific project.
-    """
     options = {
         "status": status,
         "priority": priority,
@@ -190,6 +167,7 @@ async def get_project_tasks(
         "created_by": created_by,
         "parent_id": parent_id,
         "include_subtasks": include_subtasks,
+        "sprint_id": sprint_id,
     }
     return task_service.list_tasks_for_project(project.id, options)
 
@@ -205,9 +183,6 @@ async def create_task_for_project(
     task_service: Annotated[TaskService, Depends(get_task_service)],
     current_user: CurrentUser,
 ):
-    """
-    Create a new task for a specific project.
-    """
     new_task = task_service.create_task(task_data, current_user.id, project.id)
     return new_task
 
@@ -221,9 +196,6 @@ def get_project_labels(
     project: checkProjectMembership,
     label_service: Annotated[LabelService, Depends(get_label_service)],
 ):
-    """
-    Get all labels for a specific project.
-    """
     return label_service.get_labels_by_project(project.id)
 
 
@@ -237,8 +209,55 @@ def create_label_for_project(
     label_data: LabelCreate,
     label_service: Annotated[LabelService, Depends(get_label_service)],
 ):
-    """
-    Create a new label for a specific project.
-    """
     new_label = label_service.create_label(project.id, label_data)
     return new_label
+
+
+@router.get(
+    "/{project_id}/search",
+    response_model=list[TaskResponse],
+    status_code=status.HTTP_200_OK,
+)
+async def search_project(
+    project: checkProjectMembership,
+    task_service: Annotated[TaskService, Depends(get_task_service)],
+    q: str = Query("", description="Search query string"),
+):
+    return task_service.search_tasks_in_project(project_id=project.id, query_str=q)
+
+
+@router.get(
+    "/{project_id}/sprints",
+    response_model=list[SprintResponse],
+    status_code=status.HTTP_200_OK,
+)
+def get_project_sprints(
+    project: checkProjectMembership,
+    sprint_service: Annotated[SprintService, Depends(get_sprint_service)],
+):
+    return sprint_service.list_sprints_for_project(project.id)
+
+
+@router.post(
+    "/{project_id}/sprints",
+    response_model=SprintResponse,
+    status_code=status.HTTP_201_CREATED,
+)
+def create_sprint_for_project(
+    project: checkProjectMembership,
+    sprint_data: SprintCreate,
+    sprint_service: Annotated[SprintService, Depends(get_sprint_service)],
+):
+    return sprint_service.create_sprint(project.id, sprint_data)
+
+
+@router.get(
+    "/{project_id}/backlog",
+    response_model=list[TaskResponse],
+    status_code=status.HTTP_200_OK,
+)
+def get_project_backlog(
+    project: checkProjectMembership,
+    sprint_service: Annotated[SprintService, Depends(get_sprint_service)],
+):
+    return sprint_service.get_backlog_tasks(project.id)

@@ -28,6 +28,9 @@ class Task(Base):
 
     id: Mapped[int] = mapped_column(primary_key=True)
     project_id: Mapped[int] = mapped_column(ForeignKey("projects.id"), nullable=False)
+    sprint_id: Mapped[int | None] = mapped_column(
+        ForeignKey("sprints.id"), nullable=True
+    )
     parent_id: Mapped[int | None] = mapped_column(ForeignKey("tasks.id", ondelete="CASCADE"), nullable=True)
     title: Mapped[str] = mapped_column(String(255), nullable=False)
     description: Mapped[str | None] = mapped_column(Text, nullable=True)
@@ -61,6 +64,7 @@ class Task(Base):
     )
 
     project: Mapped["Project"] = relationship(back_populates="tasks")
+    sprint: Mapped["Sprint | None"] = relationship("Sprint", back_populates="tasks")
     parent: Mapped["Task | None"] = relationship(
         remote_side="Task.id",
         back_populates="children",
@@ -77,3 +81,6 @@ class Task(Base):
     labels: Mapped[list["Label"]] = relationship(
         secondary=TaskLabel, back_populates="tasks"
     )
+    comments: Mapped[list["Comment"]] = relationship(back_populates="task", cascade="all, delete-orphan")
+    attachments: Mapped[list["Attachment"]] = relationship(back_populates="task", cascade="all, delete-orphan")
+    history: Mapped[list["TaskHistory"]] = relationship(back_populates="task", cascade="all, delete-orphan")

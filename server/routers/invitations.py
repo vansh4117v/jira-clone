@@ -22,9 +22,6 @@ async def get_invitation_by_token(
     token: str,
     invitation_service: Annotated[InvitationService, Depends(get_invitation_service)],
 ):
-    """
-    Get an invitation by its token.
-    """
     result = invitation_service.get_invitation_by_token(token)
     if not result:
         raise NotFoundError("Invitation not found")
@@ -41,8 +38,5 @@ async def accept_invitation(
     current_user: CurrentUser,
     invitation_service: Annotated[InvitationService, Depends(get_invitation_service)],
 ):
-    """
-    Accept an invitation using its token.
-    """
     result = invitation_service.accept_invitation(token, current_user.id)
     return result

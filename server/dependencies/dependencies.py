@@ -8,16 +8,24 @@ from config.db import get_db
 from exceptions.exceptions import ForbiddenError, NotFoundError, UnauthorizedError
 from models.label import Label
 from models.project import Project
+from models.sprint import Sprint
 from models.task import Task
 from models.user import User
 from services.auth import AuthService
+from services.comment import CommentService
 from services.email import EmailService
 from services.invitations import InvitationService
 from services.label import LabelService
+from services.notification import NotificationService
 from services.projects import ProjectService
+from services.sprint import SprintService
 from services.tasks import TaskService
 from services.token import TokenService
 from services.user import UserService
+
+
+def get_notification_service(db: Session = Depends(get_db)) -> NotificationService:
+    return NotificationService(db)
 
 
 def get_user_service(db: Session = Depends(get_db)) -> UserService:
@@ -36,6 +44,9 @@ def get_project_service(db: Session = Depends(get_db)) -> ProjectService:
 
 def get_email_service() -> EmailService:
     return EmailService()
+
+def get_comment_service(db: Session = Depends(get_db)) -> CommentService:
+    return CommentService(db)
 
 
 def get_invitation_service(
@@ -121,6 +132,12 @@ def get_label_service(
     return LabelService(db=db)
 
 
+def get_sprint_service(
+    db: Session = Depends(get_db),
+) -> SprintService:
+    return SprintService(db=db)
+
+
 def check_access_for_label(
     label_id: int,
     current_user: Annotated[User, Depends(get_current_user)],
@@ -141,8 +158,48 @@ def check_access_for_label(
     return label
 
 
+def check_access_for_sprint(
+    sprint_id: int,
+    current_user: Annotated[User, Depends(get_current_user)],
+    project_service: Annotated[ProjectService, Depends(get_project_service)],
+    sprint_service: Annotated[SprintService, Depends(get_sprint_service)],
+) -> Sprint:
+    sprint = sprint_service.get_sprint_by_id(sprint_id)
+    if not sprint:
+        raise NotFoundError("Sprint not found")
+    project = project_service.get_project_by_id(sprint.project_id)
+    if not project:
+        raise NotFoundError("Project not found")
+    member_project = project_service.check_project_membership(
+        project.id, current_user.id
+    )
+    if not member_project:
+        raise ForbiddenError("You do not have access to this sprint")
+    return sprint
+
+
+def check_ownership_for_sprint(
+    sprint_id: int,
+    current_user: Annotated[User, Depends(get_current_user)],
+    project_service: Annotated[ProjectService, Depends(get_project_service)],
+    sprint_service: Annotated[SprintService, Depends(get_sprint_service)],
+) -> Sprint:
+    sprint = sprint_service.get_sprint_by_id(sprint_id)
+    if not sprint:
+        raise NotFoundError("Sprint not found")
+    project = project_service.get_project_by_id(sprint.project_id)
+    if not project:
+        raise NotFoundError("Project not found")
+    if project.created_by != current_user.id:
+        raise ForbiddenError("You do not have access to delete this sprint")
+    return sprint
+
+
 CurrentUser = Annotated[User, Depends(get_current_user)]
 checkProjectOwnership = Annotated[Project, Depends(check_project_ownership)]
 checkProjectMembership = Annotated[Project, Depends(check_project_membership)]
 checkAccessForTask = Annotated[Task, Depends(check_access_for_task)]
 checkAccessForLabel = Annotated[Label, Depends(check_access_for_label)]
+checkAccessForSprint = Annotated[Sprint, Depends(check_access_for_sprint)]
+checkOwnershipForSprint = Annotated[Sprint, Depends(check_ownership_for_sprint)]
+

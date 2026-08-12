@@ -16,7 +16,4 @@ def delete_label(
     label: checkAccessForLabel,
     label_service: Annotated[LabelService, Depends(get_label_service)],
 ):
-    """
-    Delete a label by ID.
-    """
     return label_service.delete_label(label)

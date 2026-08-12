@@ -47,3 +47,6 @@ class User(Base):
     created_tasks: Mapped[list["Task"]] = relationship(
         "Task", back_populates="creator", foreign_keys="Task.created_by"
     )
+    comments: Mapped[list["Comment"]] = relationship(
+        "Comment", back_populates="user"
+    )

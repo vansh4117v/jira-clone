@@ -35,3 +35,21 @@ class EmailService:
             await self.mailer.send_message(message)
         except Exception as e:
             logger.error(f"Failed to send email to {email}: {e}")
+
+    async def send_due_task_email(
+        self, email: str, user_name: str, task_title: str, due_date: str
+    ):
+        subject = f"Task Due Reminder: {task_title}"
+        body = f"Hello {user_name},\n\nThis is a reminder that your assigned task '{task_title}' is due within 24 hours (due at {due_date}).\n\nPlease make sure to complete it on time!"
+
+        message = MessageSchema(
+            subject=subject,
+            recipients=[email],
+            body=body,
+            subtype=MessageType.plain,
+        )
+
+        try:
+            await self.mailer.send_message(message)
+        except Exception as e:
+            logger.error(f"Failed to send due task email to {email}: {e}")

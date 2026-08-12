@@ -34,3 +34,7 @@ class Project(Base):
     invitations: Mapped[list["Invitation"]] = relationship(
         "Invitation", back_populates="project", cascade="all, delete-orphan"
     )
+    sprints: Mapped[list["Sprint"]] = relationship(
+        "Sprint", back_populates="project", cascade="all, delete-orphan"
+    )
+
