@@ -8,18 +8,18 @@
 
   <div class="task-header">
     <nav class="breadcrumbs">
-      <a routerLink="/projects/{{projectId}}">Projects</a> <span class="sep">/</span>
-      <span>{{ project()?.name || 'Project' }}</span> <span class="sep">/</span>
+      <a [routerLink]="['/projects', projectId]">{{ project()?.name || 'Project' }}</a>
+      <span class="sep">/</span>
       <span class="current-task">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="#0052CC">
-          <path d="M9 16.2L4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2z" />
-        </svg>
+        <mat-icon class="task-bc-icon">task_alt</mat-icon>
         TSK-{{ task()!.id }}
       </span>
     </nav>
     <div class="header-actions">
       <button class="btn-danger btn-sm" (click)="requestDelete()">Delete</button>
-      <button class="icon-btn" (click)="goBack()" title="Close">✕</button>
+      <button class="icon-btn" (click)="goBack()" title="Close">
+        <mat-icon style="font-size:16px;width:16px;height:16px">close</mat-icon>
+      </button>
     </div>
   </div>
 
@@ -73,8 +73,6 @@
           <div class="header-left">
             <h3>Subtasks</h3>
           </div>
-          <div class="header-right">
-          </div>
         </div>
         <div class="collapsible-content">
 
@@ -102,6 +100,86 @@
         </div>
       </div>
       }
+
+      <div class="collapsible-section">
+        <div class="tab-strip">
+          <button class="tab-btn" [class.tab-btn--active]="activeTab() === 'comments'"
+            (click)="switchTab('comments')">
+            Comments
+            @if (comments().length > 0) {
+            <span class="tab-badge">{{ comments().length }}</span>
+            }
+          </button>
+          <button class="tab-btn" [class.tab-btn--active]="activeTab() === 'history'"
+            (click)="switchTab('history')">
+            History
+          </button>
+        </div>
+
+        @if (activeTab() === 'comments') {
+        <div class="comments-section">
+          @if (loadingComments()) {
+          <p class="tab-loading">Loading…</p>
+          } @else {
+          @for (c of comments(); track c.id) {
+          <div class="comment-item">
+            <div class="comment-avatar">{{ initials(c.user?.name) }}</div>
+            <div class="comment-body">
+              <div class="comment-meta">
+                <span class="comment-author">{{ c.user?.name || 'Unknown' }}</span>
+                <span class="comment-time">{{ relativeTime(c.created_at) }}</span>
+                @if (c.user_id === currentUserId()) {
+                <button class="comment-delete-btn" (click)="deleteComment(c.id)" title="Delete comment">
+                  <mat-icon style="font-size:14px;width:14px;height:14px">delete</mat-icon>
+                </button>
+                }
+              </div>
+              <p class="comment-text">{{ c.content }}</p>
+            </div>
+          </div>
+          } @empty {
+          <p class="tab-empty">No comments yet. Be the first to comment.</p>
+          }
+          }
+
+          <div class="comment-input-row">
+            <div class="comment-avatar">{{ initials(null) }}</div>
+            <div class="comment-input-wrap">
+              <textarea class="comment-textarea" [(ngModel)]="newCommentText"
+                placeholder="Add a comment…" rows="2"
+                (keydown.ctrl.enter)="submitComment()"></textarea>
+              <div class="comment-input-actions">
+                <span class="comment-hint">Ctrl+Enter to submit</span>
+                <button class="btn-primary btn-sm" (click)="submitComment()"
+                  [disabled]="submittingComment() || !newCommentText.trim()">
+                  @if (submittingComment()) { Saving… } @else { Comment }
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+        } @else {
+        <div class="history-section">
+          @if (loadingHistory()) {
+          <p class="tab-loading">Loading…</p>
+          } @else {
+          @for (entry of history(); track entry.id) {
+          <div class="history-item">
+            <div class="history-avatar">{{ initials(entry.user?.name) }}</div>
+            <div class="history-body">
+              <span class="history-author">{{ entry.user?.name || 'Someone' }}</span>
+              <span class="history-label">{{ historyLabel(entry) }}</span>
+              <span class="history-time">{{ relativeTime(entry.changed_at) }}</span>
+            </div>
+          </div>
+          } @empty {
+          <p class="tab-empty">No changes recorded yet.</p>
+          }
+          }
+        </div>
+        }
+      </div>
+
     </div>
 
     <div class="task-sidebar">
@@ -143,7 +221,7 @@
               <app-label-chip [name]="l.name" [color]="l.color" [removable]="true"
                 (remove)="detachLabel(l.id)"></app-label-chip>
               }
-              <button class="btn-secondary btn-sm" style="padding: 2px 6px; font-size: 11px;"
+              <button class="label-add-btn"
                 (click)="toggleLabelPopover()">+ Add label</button>
 
               @if (showLabelPopover()) {
@@ -217,6 +295,30 @@
             </div>
           </div>
 
+          <div class="detail-row">
+            <div class="detail-label">Created by</div>
+            <div class="detail-value">
+              <span class="created-by-name">{{ createdByName() }}</span>
+            </div>
+          </div>
+
+          <div class="detail-row">
+            <div class="detail-label">Sprint</div>
+            <div class="detail-value">
+              @if (sprints().length > 0) {
+              <select class="borderless-select" [ngModel]="task()!.sprint_id ?? ''"
+                (ngModelChange)="onSprintChangeById($event)">
+                <option value="">No sprint (backlog)</option>
+                @for (s of sprints(); track s.id) {
+                <option [value]="s.id">{{ s.name }} ({{ s.status }})</option>
+                }
+              </select>
+              } @else {
+              <span class="detail-empty">No sprints created</span>
+              }
+            </div>
+          </div>
+
         </div>
       </div>
 
@@ -229,4 +331,5 @@
   </div>
 
   }
+
 </div>

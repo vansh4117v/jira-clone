@@ -68,6 +68,9 @@
             <span class="email">{{ m.user.email }}</span>
           </div>
           <span class="role-badge">{{ m.role }}</span>
+          @if (m.role !== 'owner') {
+            <button class="btn-danger btn-sm" style="margin-left: auto;" (click)="removeMember(m.user_id)">Remove</button>
+          }
         </div>
         }
       </div>

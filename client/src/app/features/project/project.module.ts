@@ -1,11 +1,13 @@
 import { NgModule } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { CommonModule, TitleCasePipe } from '@angular/common';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { RouterModule, Routes } from '@angular/router';
 import { DragDropModule } from '@angular/cdk/drag-drop';
+import { MatIconModule } from '@angular/material/icon';
 import { ProjectDetailComponent } from './project-detail.component';
 import { TaskDetailComponent } from './task-detail.component';
 import { ProjectSettingsComponent } from './project-settings.component';
+import { BacklogComponent } from './backlog.component';
 import { KanbanBoardComponent } from './components/kanban-board/kanban-board.component';
 import { TaskService } from '../../core/services/task.service';
 
@@ -13,6 +15,7 @@ import { SharedModule } from '../../shared/shared.module';
 
 const routes: Routes = [
   { path: ':id', component: ProjectDetailComponent },
+  { path: ':id/backlog', component: BacklogComponent },
   { path: ':id/settings', component: ProjectSettingsComponent },
   { path: ':id/tasks/:taskId', component: TaskDetailComponent },
 ];
@@ -23,15 +26,17 @@ const routes: Routes = [
     TaskDetailComponent,
     ProjectSettingsComponent,
     KanbanBoardComponent,
+    BacklogComponent,
   ],
   imports: [
     CommonModule,
     FormsModule,
     ReactiveFormsModule,
     DragDropModule,
+    MatIconModule,
     SharedModule,
     RouterModule.forChild(routes),
   ],
-  providers: [TaskService],
+  providers: [TaskService, TitleCasePipe],
 })
 export class ProjectModule { }

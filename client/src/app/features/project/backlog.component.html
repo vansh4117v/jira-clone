@@ -1,0 +1,297 @@
+<div class="backlog-page">
+
+  <nav class="breadcrumbs">
+    <a [routerLink]="['/projects', projectId]">{{ project()?.name || 'Project' }}</a>
+    <span class="sep">/</span>
+    <span>Backlog</span>
+  </nav>
+
+  <div class="page-header">
+    <h1>Backlog</h1>
+    <button class="btn-primary btn-sm" (click)="openCreateForm()">
+      <mat-icon>add</mat-icon> Create sprint
+    </button>
+  </div>
+
+  @if (error()) {
+  <div class="error-banner">{{ error() }}</div>
+  }
+
+  @if (loading()) {
+  <div class="loading-state">
+    <p>Loading sprints and tasks…</p>
+  </div>
+  } @else {
+
+  @if (activeSprint(); as active) {
+  <section class="analytics-banner">
+    <div class="analytics-left">
+      <div class="analytics-sprint-name">
+        <span class="lozenge lozenge--active">Active</span>
+        <span class="sprint-heading">{{ active.name }}</span>
+        @if (active.goal) {
+        <span class="sprint-goal">— {{ active.goal }}</span>
+        }
+      </div>
+      <div class="analytics-dates">
+        {{ active.start_date | date:'MMM d' }} – {{ active.end_date | date:'MMM d, y' }}
+        @if (activeSprintDaysLeft()! >= 0) {
+        <span class="days-left" [class.days-left--overdue]="activeSprintDaysLeft()! < 0">
+          {{ activeSprintDaysLeft() }} day{{ activeSprintDaysLeft() === 1 ? '' : 's' }} remaining
+        </span>
+        } @else {
+        <span class="days-left days-left--overdue">Overdue by {{ -activeSprintDaysLeft()! }} day{{ activeSprintDaysLeft() === -1 ? '' : 's' }}</span>
+        }
+      </div>
+    </div>
+    <div class="analytics-right">
+      <div class="stat-chips">
+        <div class="stat-chip stat-chip--todo">
+          <span class="stat-num">{{ activeSprintTodo() }}</span>
+          <span class="stat-label">To do</span>
+        </div>
+        <div class="stat-chip stat-chip--prog">
+          <span class="stat-num">{{ activeSprintInProgress() }}</span>
+          <span class="stat-label">In progress</span>
+        </div>
+        <div class="stat-chip stat-chip--done">
+          <span class="stat-num">{{ activeSprintDone() }}</span>
+          <span class="stat-label">Done</span>
+        </div>
+        <div class="stat-chip stat-chip--total">
+          <span class="stat-num">{{ activeSprintTotal() }}</span>
+          <span class="stat-label">Total</span>
+        </div>
+      </div>
+      <div class="progress-wrap">
+        <div class="progress-bar-track">
+          <div class="progress-bar-fill" [style.width.%]="activeSprintProgress()"></div>
+        </div>
+        <span class="progress-pct">{{ activeSprintProgress() }}% complete</span>
+      </div>
+    </div>
+  </section>
+  }
+
+  @if (showCreateForm()) {
+  <div class="create-sprint-card">
+    <div class="create-sprint-header">
+      <h3>New Sprint</h3>
+      <button class="icon-btn" (click)="closeCreateForm()">
+        <mat-icon>close</mat-icon>
+      </button>
+    </div>
+    <form [formGroup]="sprintForm" (ngSubmit)="submitCreateSprint()" novalidate>
+      <div class="form-grid">
+        <div class="field">
+          <label for="s-name">Sprint name <span class="required">*</span></label>
+          <input id="s-name" class="field-input" formControlName="name" placeholder="e.g. Sprint 1"
+            [class.is-error]="sprintForm.get('name')!.invalid && sprintForm.get('name')!.touched">
+          @if (sprintForm.get('name')!.touched && sprintForm.get('name')!.hasError('required')) {
+          <span class="field-error">Name required</span>
+          }
+        </div>
+        <div class="field">
+          <label for="s-goal">Sprint goal</label>
+          <input id="s-goal" class="field-input" formControlName="goal" placeholder="What does this sprint deliver?">
+        </div>
+        <div class="field">
+          <label for="s-start">Start date <span class="required">*</span></label>
+          <input id="s-start" class="field-input" type="date" formControlName="start_date"
+            [class.is-error]="sprintForm.get('start_date')!.invalid && sprintForm.get('start_date')!.touched">
+        </div>
+        <div class="field">
+          <label for="s-end">End date <span class="required">*</span></label>
+          <input id="s-end" class="field-input" type="date" formControlName="end_date"
+            [class.is-error]="sprintForm.get('end_date')!.invalid && sprintForm.get('end_date')!.touched">
+        </div>
+      </div>
+      @if (createError()) { <p class="server-error">{{ createError() }}</p> }
+      <div class="form-actions">
+        <button type="button" class="btn-secondary btn-sm" (click)="closeCreateForm()">Cancel</button>
+        <button type="submit" class="btn-primary btn-sm" [disabled]="creatingSprint()">
+          @if (creatingSprint()) { Creating… } @else { Create sprint }
+        </button>
+      </div>
+    </form>
+  </div>
+  }
+
+  @for (sprint of allSprints(); track sprint.id) {
+  <section class="sprint-section" [class.sprint-section--active]="sprint.status === 'active'">
+
+    <div class="sprint-header-row">
+      <button class="chevron-btn" (click)="toggleSprint(sprint)">
+        <mat-icon>{{ sprint.collapsed ? 'chevron_right' : 'expand_more' }}</mat-icon>
+      </button>
+
+      <div class="sprint-header-info">
+        <span class="sprint-title">{{ sprint.name }}</span>
+        <span class="lozenge lozenge--{{ sprint.status }}">
+          {{ sprint.status === 'active' ? 'Active' : 'Planned' }}
+        </span>
+        @if (sprint.goal) {
+        <span class="sprint-goal-inline">{{ sprint.goal }}</span>
+        }
+        <span class="sprint-dates-inline">
+          {{ sprint.start_date | date:'MMM d' }} – {{ sprint.end_date | date:'MMM d, y' }}
+        </span>
+      </div>
+
+      <div class="sprint-header-stats">
+        @if (!sprint.collapsed && sprint.tasks.length > 0) {
+        <div class="mini-progress">
+          <div class="mini-track">
+            <div class="mini-fill" [style.width.%]="sprintProgress(sprint)"></div>
+          </div>
+          <span class="mini-pct">{{ statusDoneCount(sprint.tasks) }}/{{ sprint.tasks.length }}</span>
+        </div>
+        } @else {
+        <span class="task-count-badge">{{ sprint.task_count }} task{{ sprint.task_count !== 1 ? 's' : '' }}</span>
+        }
+        @if (sprint.status === 'active') {
+        <span class="days-badge" [class.days-badge--warn]="daysLeft(sprint) <= 2">
+          {{ daysLeft(sprint) >= 0 ? daysLeft(sprint) + 'd left' : 'Overdue' }}
+        </span>
+        }
+      </div>
+
+      <div class="sprint-actions">
+        @if (sprint.status === 'planned') {
+        <button class="btn-primary btn-sm" (click)="startSprint(sprint)">Start sprint</button>
+        <button class="btn-icon-ghost" (click)="deleteSprint(sprint)" title="Delete sprint">
+          <mat-icon>delete_outline</mat-icon>
+        </button>
+        }
+        @if (sprint.status === 'active') {
+        <button class="btn-secondary btn-sm" (click)="requestCompleteSprint(sprint)">Complete sprint</button>
+        }
+      </div>
+    </div>
+
+    @if (confirmCompleteId() === sprint.id) {
+    <div class="confirm-bar">
+      <span>{{ statusDoneCount(sprint.tasks) }} of {{ sprint.tasks.length }} tasks done. Incomplete tasks return to backlog.</span>
+      <div class="confirm-bar-actions">
+        <button class="btn-secondary btn-sm" (click)="cancelComplete()">Cancel</button>
+        <button class="btn-primary btn-sm" (click)="completeSprint(sprint)">Complete sprint</button>
+      </div>
+    </div>
+    }
+
+    @if (!sprint.collapsed) {
+    <div class="sprint-tasks">
+      @if (sprint.tasks.length === 0) {
+      <div class="sprint-empty">
+        <span>No tasks in this sprint.</span>
+        <span class="sprint-empty-hint">Use "Add to sprint" on backlog tasks below.</span>
+      </div>
+      } @else {
+      @for (task of sprint.tasks; track task.id) {
+      <div class="task-row" (click)="goToTask(task.id)">
+        <span class="priority-dot priority-dot--{{ task.priority }}" [title]="task.priority"></span>
+        <span class="task-key">TSK-{{ task.id }}</span>
+        <span class="task-title">{{ task.title }}</span>
+        <div class="task-row-meta">
+          @if (task.assignee_id) {
+          <div class="assignee-avatar" [title]="memberName(task.assignee_id)">
+            {{ memberName(task.assignee_id).charAt(0).toUpperCase() }}
+          </div>
+          } @else {
+          <div class="assignee-avatar assignee-avatar--none" title="Unassigned">?</div>
+          }
+          <span class="lozenge lozenge--{{ task.status }} lozenge--sm">{{ task.status | titlecase }}</span>
+          <button class="btn-icon-ghost remove-btn" title="Remove from sprint"
+            (click)="$event.stopPropagation(); removeTaskFromSprint(task, sprint)">
+            <mat-icon>remove_circle_outline</mat-icon>
+          </button>
+        </div>
+      </div>
+      }
+      }
+    </div>
+    }
+  </section>
+  }
+
+  @if (completedSprints().length > 0) {
+  <section class="completed-sprints-section">
+    <div class="completed-header">
+      <mat-icon>check_circle_outline</mat-icon>
+      <span>{{ completedSprints().length }} completed sprint{{ completedSprints().length !== 1 ? 's' : '' }}</span>
+    </div>
+    @for (sprint of completedSprints(); track sprint.id) {
+    <div class="sprint-section sprint-section--completed">
+      <div class="sprint-header-row" (click)="toggleSprint(sprint)" style="cursor: pointer;">
+        <mat-icon class="chevron-icon">{{ sprint.collapsed ? 'chevron_right' : 'expand_more' }}</mat-icon>
+        <span class="sprint-title sprint-title--muted">{{ sprint.name }}</span>
+        <span class="lozenge lozenge--completed">Completed</span>
+        <span class="sprint-dates-inline">{{ sprint.start_date | date:'MMM d' }} – {{ sprint.end_date | date:'MMM d, y' }}</span>
+        <span class="task-count-badge">{{ sprint.tasks.length }} task{{ sprint.tasks.length !== 1 ? 's' : '' }}</span>
+      </div>
+      @if (!sprint.collapsed) {
+      <div class="sprint-tasks">
+        @for (task of sprint.tasks; track task.id) {
+        <div class="task-row task-row--done" (click)="goToTask(task.id)">
+          <span class="priority-dot priority-dot--{{ task.priority }}"></span>
+          <span class="task-key">TSK-{{ task.id }}</span>
+          <span class="task-title">{{ task.title }}</span>
+          <div class="task-row-meta">
+            <span class="lozenge lozenge--{{ task.status }} lozenge--sm">{{ task.status | titlecase }}</span>
+          </div>
+        </div>
+        }
+      </div>
+      }
+    </div>
+    }
+  </section>
+  }
+
+  <section class="backlog-section">
+    <div class="backlog-section-header">
+      <mat-icon>inbox</mat-icon>
+      <h2>Backlog</h2>
+      <span class="task-count-badge">{{ backlogTasks().length }} issue{{ backlogTasks().length !== 1 ? 's' : '' }}</span>
+    </div>
+
+    @if (backlogTasks().length === 0) {
+    <div class="backlog-empty">
+      <mat-icon>done_all</mat-icon>
+      <p>All tasks are in sprints. Backlog is clear.</p>
+    </div>
+    } @else {
+    <div class="backlog-list">
+      @for (task of backlogTasks(); track task.id) {
+      <div class="task-row" (click)="goToTask(task.id)">
+        <span class="priority-dot priority-dot--{{ task.priority }}" [title]="task.priority"></span>
+        <span class="task-key">TSK-{{ task.id }}</span>
+        <span class="task-title">{{ task.title }}</span>
+        <div class="task-row-meta">
+          @if (task.assignee_id) {
+          <div class="assignee-avatar" [title]="memberName(task.assignee_id)">
+            {{ memberName(task.assignee_id).charAt(0).toUpperCase() }}
+          </div>
+          }
+          <span class="lozenge lozenge--{{ task.status }} lozenge--sm">{{ task.status | titlecase }}</span>
+
+          @if (allSprints().length > 0) {
+          <select class="sprint-move-select"
+            [disabled]="movingTaskId() === task.id"
+            (click)="$event.stopPropagation()"
+            (change)="moveTaskToSprint(task, $any($event.target).value)">
+            <option value="">+ Add to sprint</option>
+            @for (s of allSprints(); track s.id) {
+            <option [value]="s.id">{{ s.name }} ({{ s.status }})</option>
+            }
+          </select>
+          }
+        </div>
+      </div>
+      }
+    </div>
+    }
+  </section>
+
+  }
+</div>

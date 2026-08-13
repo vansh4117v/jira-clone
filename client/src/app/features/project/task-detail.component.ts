@@ -1,8 +1,16 @@
 import { Component, inject, OnInit, signal, computed } from '@angular/core';
 import { FormBuilder, FormControl, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
+import { Location } from '@angular/common';
 import { Task } from '../../core/models/task.model';
+import { Comment } from '../../core/models/comment.model';
+import { TaskHistoryEntry } from '../../core/models/task-history.model';
+import { Sprint } from '../../core/models/sprint.model';
 import { ProjectStateService } from '../../core/services/project-state.service';
+import { CommentService } from '../../core/services/comment.service';
+import { TaskHistoryService } from '../../core/services/task-history.service';
+import { AuthService } from '../../core/services/auth.service';
+import { SprintService } from '../../core/services/sprint.service';
 
 @Component({
   selector: 'app-task-detail',
@@ -13,8 +21,13 @@ import { ProjectStateService } from '../../core/services/project-state.service';
 export class TaskDetailComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
+  private readonly location = inject(Location);
   private readonly fb = inject(FormBuilder);
   readonly state = inject(ProjectStateService);
+  private readonly commentService = inject(CommentService);
+  private readonly historyService = inject(TaskHistoryService);
+  private readonly authService = inject(AuthService);
+  private readonly sprintService = inject(SprintService);
 
   projectId = 0;
   taskId = 0;
@@ -28,6 +41,24 @@ export class TaskDetailComponent implements OnInit {
   readonly task = this.state.selectedTask;
   readonly members = this.state.members;
   readonly projectLabels = this.state.labels;
+
+  // Comments / History tab
+  activeTab = signal<'comments' | 'history'>('comments');
+  comments = signal<Comment[]>([]);
+  history = signal<TaskHistoryEntry[]>([]);
+  sprints = signal<Sprint[]>([]);
+  newCommentText = '';
+  submittingComment = signal(false);
+  loadingComments = signal(false);
+  loadingHistory = signal(false);
+
+  readonly currentUserId = computed(() => this.authService.currentUserValue?.id ?? 0);
+
+  readonly createdByName = computed(() => {
+    const task = this.task();
+    if (!task) return '';
+    return this.members().find(m => m.user_id === task.created_by)?.user.name ?? `User #${task.created_by}`;
+  });
 
   // Label popover state
   showLabelPopover = signal(false);
@@ -96,9 +127,77 @@ export class TaskDetailComponent implements OnInit {
       next: (t) => {
         this.titleControl.setValue(t.title);
         this.loading.set(false);
+        this.loadComments();
+        // Load sprints for project so sprint dropdown works
+        this.sprintService.getSprints(this.projectId).subscribe({
+          next: (list) => this.sprints.set(list),
+        });
       },
       error: () => this.loading.set(false),
     });
+  }
+
+  loadComments(): void {
+    this.loadingComments.set(true);
+    this.commentService.getComments(this.taskId).subscribe({
+      next: (list) => { this.comments.set(list); this.loadingComments.set(false); },
+      error: () => this.loadingComments.set(false),
+    });
+  }
+
+  loadHistory(): void {
+    if (this.history().length > 0) return
+    this.loadingHistory.set(true);
+    this.historyService.getHistory(this.taskId).subscribe({
+      next: (list) => { this.history.set(list); this.loadingHistory.set(false); },
+      error: () => this.loadingHistory.set(false),
+    });
+  }
+
+  switchTab(tab: 'comments' | 'history'): void {
+    this.activeTab.set(tab);
+    if (tab === 'history') this.loadHistory();
+  }
+
+  submitComment(): void {
+    if (!this.newCommentText.trim()) return;
+    this.submittingComment.set(true);
+    this.commentService.createComment(this.taskId, this.newCommentText.trim()).subscribe({
+      next: (c) => {
+        this.comments.update(list => [...list, c]);
+        this.newCommentText = '';
+        this.submittingComment.set(false);
+      },
+      error: () => this.submittingComment.set(false),
+    });
+  }
+
+  deleteComment(commentId: number): void {
+    this.commentService.deleteComment(this.taskId, commentId).subscribe({
+      next: () => this.comments.update(list => list.filter(c => c.id !== commentId)),
+    });
+  }
+
+  historyLabel(entry: TaskHistoryEntry): string {
+    const field = entry.field_name.replace(/_/g, ' ');
+    const oldV = entry.old_value ?? 'None';
+    const newV = entry.new_value ?? 'None';
+    return `changed ${field} from "${oldV}" to "${newV}"`;
+  }
+
+  relativeTime(iso: string): string {
+    const diff = Date.now() - new Date(iso).getTime();
+    const mins = Math.floor(diff / 60_000);
+    if (mins < 1) return 'just now';
+    if (mins < 60) return `${mins}m ago`;
+    const hrs = Math.floor(mins / 60);
+    if (hrs < 24) return `${hrs}h ago`;
+    return `${Math.floor(hrs / 24)}d ago`;
+  }
+
+  initials(name: string | null | undefined): string {
+    if (!name) return '?';
+    return name.split(' ').map((w: string) => w[0]).join('').toUpperCase().slice(0, 2);
   }
 
   toggleLabelPopover(): void {
@@ -178,6 +277,15 @@ export class TaskDetailComponent implements OnInit {
     this.patch({ due_date: val || null });
   }
 
+  onSprintChangeById(value: string | number): void {
+    const sprintId = value === '' || value === null || value === undefined ? null : Number(value);
+    this.sprintService.moveTaskToSprint(this.taskId, sprintId).subscribe({
+      next: (updated) => {
+        this.state.selectedTask.update(t => t ? { ...t, sprint_id: updated.sprint_id } : t);
+      },
+    });
+  }
+
   onSubtaskStatusChange(event: { task: Task; status: string }): void {
     this.state.updateSubtaskStatus(this.taskId, event.task.id, event.status).subscribe();
   }
@@ -186,7 +294,7 @@ export class TaskDetailComponent implements OnInit {
     if (this.subtaskForm.invalid) return;
     const { title, description } = this.subtaskForm.value;
     if (!title?.trim()) return;
-    
+
     this.addingSubtask.set(true);
     this.state.createSubtask(this.taskId, title.trim(), description?.trim()).subscribe({
       next: () => {
@@ -213,7 +321,7 @@ export class TaskDetailComponent implements OnInit {
     });
   }
 
-  goBack(): void { this.router.navigate(['/projects', this.projectId]); }
+  goBack(): void { this.location.back(); }
 
   goToTask(id: number): void {
     this.router.navigate(['/projects', this.projectId, 'tasks', id]);
@@ -222,11 +330,6 @@ export class TaskDetailComponent implements OnInit {
   memberName(id: number | null | undefined): string {
     if (!id) return '';
     return this.members().find(m => m.user_id === id)?.user.name ?? '';
-  }
-
-  initials(name: string): string {
-    if (!name) return '?';
-    return name.split(' ').map((w: string) => w[0]).join('').toUpperCase().slice(0, 2);
   }
 
   formatDate(iso: string | null | undefined): string {

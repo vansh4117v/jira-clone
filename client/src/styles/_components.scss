@@ -1,7 +1,5 @@
 @use 'variables' as v;
 
-// ─── Status lozenge ───────────────────────────────────────────────────────────
-// Usage: <span class="lozenge lozenge--todo|in_progress|done">Label</span>
 .lozenge {
   display: inline-flex;
   align-items: center;
@@ -46,7 +44,6 @@ select.lozenge {
   }
 }
 
-// ─── Label chip (Jira lozenge shape for task labels) ─────────────────────────
 .label-chip {
   display: inline-flex;
   align-items: center;
@@ -84,8 +81,6 @@ select.lozenge {
   }
 }
 
-// ─── Priority icon (small colored flag/dot) ───────────────────────────────────
-// Usage: <span class="priority-icon priority-icon--high"></span>
 .priority-icon {
   display: inline-block;
   width: 8px;
@@ -99,8 +94,6 @@ select.lozenge {
   &--low    { background: v.$priority-low;     }
 }
 
-// ─── Task row ─────────────────────────────────────────────────────────────────
-// Dense 40px rows. Apply on the clickable row element.
 .task-row-item {
   display: flex;
   align-items: center;
@@ -118,18 +111,17 @@ select.lozenge {
 
   &--subtask {
     height: 36px;
-    padding-left: v.$sp-4;  // 32px indent
+    padding-left: v.$sp-4;
     background: v.$color-paper;
     &:hover { background: #EBECF0; }
   }
 }
 
-// ─── Sidebar nav item ─────────────────────────────────────────────────────────
 .sidebar-nav-item {
   display: flex;
   align-items: center;
   gap: v.$sp-1;
-  height: v.$sp-5;          // 40px
+  height: v.$sp-5;
   padding: 0 v.$sp-2;
   border-radius: v.$radius-sm;
   font-size: 14px;
@@ -147,7 +139,6 @@ select.lozenge {
   }
 }
 
-// ─── Shared select (styled, cross-browser) ────────────────────────────────────
 .styled-select {
   font: 14px v.$font;
   color: v.$color-ink;
@@ -167,7 +158,6 @@ select.lozenge {
   &:hover { border-color: v.$color-ink-muted; }
 }
 
-// ─── Shared field input ───────────────────────────────────────────────────────
 .field-input {
   font: 14px v.$font;
   color: v.$color-ink;

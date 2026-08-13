@@ -57,6 +57,10 @@ export class ProjectService {
     return this.http.get<ProjectMember[]>(`${this.apiUrl}/projects/${projectId}/members`);
   }
 
+  removeMember(projectId: number, userId: number): Observable<ProjectMember> {
+    return this.http.delete<ProjectMember>(`${this.apiUrl}/projects/${projectId}/members/${userId}`);
+  }
+
   inviteMember(projectId: number, email: string): Observable<Invitation> {
     return this.http.post<Invitation>(`${this.apiUrl}/projects/${projectId}/invitations`, { email });
   }

@@ -15,7 +15,6 @@
   font-size: 14px;
 }
 
-// ─── Header ──────────────────────────────────────────────────────────────────
 .task-header {
   display: flex;
   align-items: center;
@@ -44,10 +43,21 @@
   }
 
   .current-task {
-    display: flex;
+    display: inline-flex;
     align-items: center;
-    gap: 6px;
+    gap: 4px;
+    color: v.$color-ink;
+    font-weight: 500;
   }
+}
+
+.task-bc-icon {
+  font-size: 14px !important;
+  width: 14px !important;
+  height: 14px !important;
+  color: v.$color-blue;
+  line-height: 1 !important;
+  vertical-align: middle;
 }
 
 .header-actions {
@@ -81,7 +91,6 @@
   font-size: 12px;
 }
 
-// ─── Content Layout ──────────────────────────────────────────────────────────
 .task-content {
   display: flex;
   gap: 40px;
@@ -106,7 +115,6 @@
   }
 }
 
-// ─── Main Column ─────────────────────────────────────────────────────────────
 .task-title-large {
   font: 500 28px/1.2 v.$font;
   color: v.$color-ink;
@@ -149,7 +157,6 @@
   margin-left: -4px;
 }
 
-// ─── Collapsible Sections ────────────────────────────────────────────────────
 .collapsible-section {
   margin-bottom: v.$sp-4;
 
@@ -194,7 +201,6 @@
   padding-left: 20px;
 }
 
-// Description
 .desc-area {
   width: 100%;
   padding: 8px;
@@ -215,7 +221,6 @@
   }
 }
 
-// ─── Subtasks ────────────────────────────────────────────────────────────────
 .progress-bar-container {
   display: flex;
   align-items: center;
@@ -256,7 +261,6 @@
   white-space: nowrap;
 }
 
-// Subtask Table
 .subtask-table {
   border: 1px solid v.$color-border;
   border-radius: 3px;
@@ -366,7 +370,6 @@
   }
 }
 
-// ─── Sidebar ─────────────────────────────────────────────────────────────────
 .status-action-row {
   display: flex;
   align-items: center;
@@ -433,6 +436,12 @@
   gap: 8px;
 }
 
+.detail-empty {
+  font-size: 12px;
+  color: v.$color-ink-subtle;
+  font-style: italic;
+}
+
 .label-badge {
   background: #DFE1E6;
   color: #42526E;
@@ -440,6 +449,34 @@
   font-weight: 500;
   padding: 2px 6px;
   border-radius: 3px;
+}
+
+.label-add-btn {
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 8px;
+  font-size: 11px;
+  font-weight: 500;
+  color: v.$color-ink-muted;
+  background: #F4F5F7;
+  border: 1px dashed #A5ADBA;
+  border-radius: 3px;
+  cursor: pointer;
+  line-height: 1;
+  white-space: nowrap;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+
+  &:hover {
+    background: #DEEBFF;
+    border-color: v.$color-blue;
+    color: v.$color-blue;
+  }
+}
+
+.created-by-name {
+  font-size: 13px;
+  color: v.$color-ink;
 }
 
 .borderless-select,
@@ -513,4 +550,242 @@
     display: flex;
     gap: 8px;
   }
+}
+
+.tab-strip {
+  display: flex;
+  gap: 0;
+  border-bottom: 2px solid v.$color-border;
+  margin-bottom: v.$sp-3;
+}
+
+.tab-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: none;
+  border: none;
+  padding: 8px 16px 10px;
+  font: 500 13px v.$font;
+  color: v.$color-ink-muted;
+  cursor: pointer;
+  position: relative;
+  transition: color 0.15s;
+
+  &:hover {
+    color: v.$color-ink;
+  }
+
+  &--active {
+    color: v.$color-blue;
+
+    &::after {
+      content: '';
+      position: absolute;
+      bottom: -2px;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: v.$color-blue;
+    }
+  }
+}
+
+.tab-badge {
+  background: #DFE1E6;
+  color: v.$color-ink-muted;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 1px 5px;
+  border-radius: 10px;
+}
+
+.tab-loading,
+.tab-empty {
+  font-size: 13px;
+  color: v.$color-ink-subtle;
+  padding: v.$sp-2 0;
+  text-align: center;
+}
+
+.comments-section {
+  display: flex;
+  flex-direction: column;
+  gap: v.$sp-2;
+}
+
+.comment-item {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.comment-avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: v.$color-blue;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.comment-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.comment-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+  flex-wrap: wrap;
+}
+
+.comment-author {
+  font: 600 13px v.$font;
+  color: v.$color-ink;
+}
+
+.comment-time {
+  font-size: 11px;
+  color: v.$color-ink-subtle;
+}
+
+.comment-delete-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: v.$color-ink-subtle;
+  padding: 2px;
+  border-radius: 3px;
+  display: inline-flex;
+  align-items: center;
+  margin-left: auto;
+  transition: color 0.15s, background 0.15s;
+
+  &:hover {
+    color: v.$color-danger;
+    background: #FFEBE6;
+  }
+}
+
+.comment-text {
+  font-size: 13px;
+  color: v.$color-ink;
+  line-height: 1.5;
+  margin: 0;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.comment-input-row {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  margin-top: v.$sp-1;
+  padding-top: v.$sp-2;
+  border-top: 1px solid v.$color-border;
+}
+
+.comment-input-wrap {
+  flex: 1;
+}
+
+.comment-textarea {
+  width: 100%;
+  font: 13px v.$font;
+  padding: 8px 10px;
+  border: 1px solid v.$color-border;
+  border-radius: v.$radius-sm;
+  resize: vertical;
+  outline: none;
+  transition: border-color 0.15s;
+  min-height: 60px;
+
+  &:focus {
+    border-color: v.$color-blue;
+    box-shadow: 0 0 0 1px v.$color-blue;
+  }
+
+  &::placeholder {
+    color: v.$color-ink-subtle;
+  }
+}
+
+.comment-input-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 6px;
+}
+
+.comment-hint {
+  font-size: 11px;
+  color: v.$color-ink-subtle;
+}
+
+.history-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.history-item {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 10px 0;
+  border-bottom: 1px solid #F4F5F7;
+
+  &:last-child {
+    border-bottom: none;
+  }
+}
+
+.history-avatar {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #DFE1E6;
+  color: v.$color-ink-muted;
+  font-size: 9px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.history-body {
+  flex: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.history-author {
+  font-weight: 600;
+  color: v.$color-ink;
+}
+
+.history-label {
+  color: v.$color-ink-muted;
+  flex: 1;
+  min-width: 0;
+}
+
+.history-time {
+  color: v.$color-ink-subtle;
+  font-size: 11px;
+  white-space: nowrap;
 }

@@ -126,6 +126,19 @@ export class ProjectSettingsComponent implements OnInit {
     });
   }
 
+  removeMember(userId: number): void {
+    if (confirm('Are you sure you want to remove this member from the project?')) {
+      this.projectService.removeMember(this.projectId, userId).subscribe({
+        next: () => {
+          this.members.update(ms => ms.filter(m => m.user_id !== userId));
+        },
+        error: (err) => {
+          alert(err?.error?.detail || 'Failed to remove member');
+        }
+      });
+    }
+  }
+
   submitCreateLabel(): void {
     if (!this.newLabelName.trim()) {
       this.labelError.set('Label name is required');

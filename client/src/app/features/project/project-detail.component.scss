@@ -14,7 +14,6 @@
   font-size: 14px;
 }
 
-// ─── Breadcrumbs ─────────────────────────────────────────────────────────────
 .breadcrumbs {
   font-size: 14px;
   color: v.$color-ink-subtle;
@@ -37,7 +36,6 @@
   }
 }
 
-// ─── Header ──────────────────────────────────────────────────────────────────
 .project-header {
   display: flex;
   align-items: center;
@@ -97,7 +95,6 @@
   letter-spacing: 2px;
 }
 
-// ─── Dummy Tab Bar ────────────────────────────────────────────────────────────
 .tab-bar {
   display: flex;
   gap: v.$sp-3;
@@ -135,7 +132,6 @@
   }
 }
 
-// ─── Filter Bar ───────────────────────────────────────────────────────────────
 .filter-bar {
   display: flex;
   align-items: center;
@@ -266,7 +262,6 @@
   margin-left: auto;
 }
 
-// ─── Sprint Groups ────────────────────────────────────────────────────────────
 .sections {
   display: flex;
   flex-direction: column;
@@ -290,7 +285,6 @@
   align-items: center;
   gap: v.$sp-1;
 
-  // .chevron { color: v.$color-ink-muted; cursor: pointer; }
   h3 {
     font: 600 16px v.$font;
     margin: 0;
@@ -367,7 +361,6 @@
   }
 }
 
-// ─── Issue Rows ───────────────────────────────────────────────────────────────
 .issue-row {
   display: flex;
   align-items: center;
@@ -382,7 +375,6 @@
     background: #F4F5F7;
   }
 
-  // Highlight states
   &.blocked {
     background: #FFEBE6;
 
@@ -502,7 +494,6 @@
   }
 }
 
-// ─── Empty state ──────────────────────────────────────────────────────────────
 .empty-section {
   padding: 24px;
   border: 2px dashed v.$color-border;
@@ -536,7 +527,6 @@
   }
 }
 
-// ─── Modal ───────────────────────────────────────────────────────────────────
 @keyframes fade-in {
   from {
     opacity: 0;

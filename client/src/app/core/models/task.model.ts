@@ -10,6 +10,7 @@ export interface Label {
 export interface Task {
   id: number;
   project_id: number;
+  sprint_id?: number | null;
   parent_id?: number | null;
   title: string;
   description?: string | null;
