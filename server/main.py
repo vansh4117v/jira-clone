@@ -47,7 +47,7 @@ app.add_middleware(
 
 register_exception_handlers(app)
 
-Base.metadata.create_all(bind=engine)
+# Base.metadata.create_all(bind=engine)  # Using Alembic for migrations
 app.include_router(auth_router, prefix="/auth", tags=["auth"])
 app.include_router(projects_router, prefix="/projects", tags=["projects"])
 app.include_router(sprints_router, prefix="/sprints", tags=["sprints"])
