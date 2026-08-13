@@ -1,5 +1,5 @@
-from sqlalchemy import select
-from sqlalchemy.orm import Session
+from sqlalchemy import func, select
+from sqlalchemy.orm import Session, joinedload
 from models.notification import Notification
 from exceptions.exceptions import ForbiddenError, NotFoundError
 
@@ -11,10 +11,27 @@ class NotificationService:
     def get_user_notifications(self, user_id: int) -> list[Notification]:
         stmt = (
             select(Notification)
+            .options(joinedload(Notification.task))
             .where(Notification.user_id == user_id)
             .order_by(Notification.created_at.desc(), Notification.id.desc())
         )
-        return self.db.execute(stmt).scalars().all()
+        notifications = self.db.execute(stmt).scalars().unique().all()
+        for notif in notifications:
+            if notif.task:
+                notif.task_title = notif.task.title
+                notif.project_id = notif.task.project_id
+            else:
+                notif.task_title = None
+                notif.project_id = None
+        return notifications
+
+    def get_unread_count(self, user_id: int) -> int:
+        stmt = (
+            select(func.count())
+            .select_from(Notification)
+            .where(Notification.user_id == user_id, Notification.is_read == False)
+        )
+        return self.db.execute(stmt).scalar() or 0
 
     def mark_as_read(self, notification_id: int, user_id: int) -> Notification:
         stmt = select(Notification).where(Notification.id == notification_id)
@@ -36,3 +53,4 @@ class NotificationService:
             notif.is_read = True
         self.db.commit()
         return self.get_user_notifications(user_id)
+

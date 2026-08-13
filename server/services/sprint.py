@@ -16,10 +16,14 @@ class SprintService:
     def list_sprints_for_project(self, project_id: int) -> list[Sprint]:
         stmt = (
             select(Sprint)
+            .options(selectinload(Sprint.tasks))
             .where(Sprint.project_id == project_id)
             .order_by(Sprint.created_at.asc(), Sprint.id.asc())
         )
-        return self.db.execute(stmt).scalars().all()
+        sprints = self.db.execute(stmt).scalars().all()
+        for sprint in sprints:
+            sprint.task_count = len(sprint.tasks)
+        return sprints
 
     def get_sprint_by_id(self, sprint_id: int) -> Sprint | None:
         stmt = (

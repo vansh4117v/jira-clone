@@ -21,6 +21,21 @@ def get_notifications(
     return notification_service.get_user_notifications(user_id=current_user.id)
 
 
+@router.get(
+    "/unread-count",
+    response_model=dict,
+    status_code=status.HTTP_200_OK,
+)
+def get_unread_count(
+    current_user: CurrentUser,
+    notification_service: Annotated[
+        NotificationService, Depends(get_notification_service)
+    ],
+):
+    count = notification_service.get_unread_count(user_id=current_user.id)
+    return {"count": count}
+
+
 @router.patch(
     "/read-all",
     response_model=list[NotificationResponse],
@@ -50,3 +65,4 @@ def mark_notification_read(
     return notification_service.mark_as_read(
         notification_id=notification_id, user_id=current_user.id
     )
+
