@@ -31,3 +31,7 @@ class AuthResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True, populate_by_name=True)
     token: Token
     user: UserResponse
+
+
+class MessageResponse(BaseModel):
+    message: str

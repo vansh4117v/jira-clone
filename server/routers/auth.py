@@ -1,34 +1,58 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, status
+from fastapi import APIRouter, Depends, Response, status
 from fastapi.security import OAuth2PasswordRequestForm
-from config.db import get_db
+from config.settings import settings
 from dependencies.dependencies import CurrentUser, get_auth_service
-from schemas.user import AuthResponse, UserCreate, UserResponse, Token
+from schemas.user import MessageResponse, UserCreate, UserResponse
 from services.auth import AuthService
 
 router = APIRouter()
 
+_COOKIE_NAME = "access_token"
+_COOKIE_MAX_AGE = settings.access_token_expire_minutes * 60  # seconds
 
-@router.post("/login", response_model=Token, status_code=status.HTTP_200_OK)
+
+def _set_auth_cookie(response: Response, token: str) -> None:
+    response.set_cookie(
+        key=_COOKIE_NAME,
+        value=token,
+        httponly=True,
+        secure=False,          # set True in production (HTTPS)
+        samesite="lax",
+        max_age=_COOKIE_MAX_AGE,
+        path="/",
+    )
+
+
+@router.post("/login", response_model=UserResponse, status_code=status.HTTP_200_OK)
 def login(
-    # data: LoginRequest,
+    response: Response,
     data: Annotated[OAuth2PasswordRequestForm, Depends()],
     userService: Annotated[AuthService, Depends(get_auth_service)],
 ):
-    result = userService.authenticate_user(data.username, data.password)
-    return result
+    user, token = userService.authenticate_user(data.username, data.password)
+    _set_auth_cookie(response, token)
+    return user
 
 
 @router.post(
-    "/register", response_model=AuthResponse, status_code=status.HTTP_201_CREATED
+    "/register", response_model=UserResponse, status_code=status.HTTP_201_CREATED
 )
 def register(
+    response: Response,
     data: UserCreate,
     userService: Annotated[AuthService, Depends(get_auth_service)],
 ):
-    result = userService.register_user(data)
-    return result
+    user, token = userService.register_user(data)
+    _set_auth_cookie(response, token)
+    return user
+
+
+@router.post("/logout", response_model=MessageResponse, status_code=status.HTTP_200_OK)
+def logout(response: Response):
+    response.delete_cookie(key=_COOKIE_NAME, path="/")
+    return MessageResponse(message="Logged out")
 
 
 @router.get("/me", response_model=UserResponse, status_code=status.HTTP_200_OK)

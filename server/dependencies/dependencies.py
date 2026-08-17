@@ -1,9 +1,8 @@
 from typing import Annotated
 
-from fastapi import Depends
+from fastapi import Depends, Request
 from sqlalchemy.orm import Session
 
-from config.config import oauth2_scheme
 from config.db import get_db
 from exceptions.exceptions import ForbiddenError, NotFoundError, UnauthorizedError
 from models.attachment import Attachment
@@ -62,9 +61,12 @@ def get_invitation_service(
 
 
 def get_current_user(
-    token: Annotated[str, Depends(oauth2_scheme)],
+    request: Request,
     user_service: Annotated[UserService, Depends(get_user_service)],
 ) -> User:
+    token = request.cookies.get("access_token")
+    if not token:
+        raise UnauthorizedError("Not authenticated")
     email = TokenService.verify_access_token(token)
     user = user_service.get_user_by_email(email)
     if not user:
