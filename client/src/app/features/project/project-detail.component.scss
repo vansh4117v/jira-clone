@@ -57,6 +57,16 @@
     align-items: center;
     justify-content: center;
     color: #fff;
+
+    mat-icon {
+      font-size: 20px;
+      width: 20px;
+      height: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+    }
   }
 }
 
@@ -141,6 +151,12 @@
   flex-wrap: wrap;
 }
 
+.filter-bar-left {
+  display: flex;
+  align-items: center;
+  gap: v.$sp-2;
+}
+
 .view-toggle-group {
   display: inline-flex;
   background: #EBECF0;
@@ -191,6 +207,30 @@
   flex-wrap: wrap;
 }
 
+// Shared mat-icon sizing utilities
+.btn-icon {
+  font-size: 16px !important;
+  width: 16px !important;
+  height: 16px !important;
+  line-height: 1 !important;
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  vertical-align: middle;
+}
+
+.chip-icon {
+  font-size: 12px !important;
+  width: 12px !important;
+  height: 12px !important;
+  line-height: 1 !important;
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  vertical-align: middle;
+  opacity: 0.7;
+}
+
 .search-box {
   position: relative;
   display: flex;
@@ -200,26 +240,159 @@
     position: absolute;
     left: 8px;
     color: v.$color-ink-subtle;
+    pointer-events: none;
+    z-index: 1;
+    font-size: 16px;
+    width: 16px;
+    height: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
   }
 
   input {
-    padding: 6px 8px 6px 30px;
+    padding: 6px 28px 6px 30px;
     border: 2px solid v.$color-border;
     border-radius: 4px;
     font-size: 14px;
     width: 200px;
     outline: none;
-    transition: border-color 0.15s;
+    transition: border-color 0.15s, width 0.2s ease;
 
     &:focus {
       border-color: v.$color-blue;
+      width: 260px;
     }
 
     &::placeholder {
       color: v.$color-ink-subtle;
     }
   }
+
+  &.has-results input {
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+    border-bottom-color: transparent;
+  }
 }
+
+.search-clear-btn {
+  position: absolute;
+  right: 6px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: v.$color-ink-subtle;
+  display: flex;
+  align-items: center;
+  padding: 2px;
+  border-radius: 2px;
+  z-index: 1;
+
+  &:hover {
+    color: v.$color-ink;
+    background: rgba(9, 30, 66, 0.08);
+  }
+}
+
+@keyframes dropdown-in {
+  from { opacity: 0; transform: translateY(-4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.search-dropdown {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  min-width: 100%;
+  width: max-content;
+  max-width: 420px;
+  background: v.$color-surface;
+  border: 2px solid v.$color-blue;
+  border-top: none;
+  border-bottom-left-radius: 4px;
+  border-bottom-right-radius: 4px;
+  box-shadow: 0 4px 12px rgba(9, 30, 66, 0.15);
+  z-index: 100;
+  animation: dropdown-in 0.15s ease;
+  max-height: 320px;
+  overflow-y: auto;
+}
+
+.search-spinner-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 14px;
+  font-size: 13px;
+  color: v.$color-ink-muted;
+}
+
+.search-spinner {
+  width: 14px;
+  height: 14px;
+  border: 2px solid v.$color-border;
+  border-top-color: v.$color-blue;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+  flex-shrink: 0;
+}
+
+.search-empty {
+  padding: 14px;
+  font-size: 13px;
+  color: v.$color-ink-muted;
+  text-align: center;
+}
+
+.search-result-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  cursor: pointer;
+  transition: background 0.1s ease;
+
+  &:hover {
+    background: #F4F5F7;
+  }
+
+  &:not(:last-child) {
+    border-bottom: 1px solid v.$color-border;
+  }
+}
+
+.search-result-title {
+  flex: 1;
+  font-size: 13px;
+  color: v.$color-ink;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.search-result-status {
+  flex-shrink: 0;
+  font-size: 11px;
+}
+
+.priority-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+
+  &.priority-low    { background: #36B37E; }
+  &.priority-medium { background: #FFAB00; }
+  &.priority-high   { background: #FF7452; }
+  &.priority-urgent { background: #FF5630; }
+}
+
 
 .filter-avatars {
   display: flex;

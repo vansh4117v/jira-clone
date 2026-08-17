@@ -159,7 +159,7 @@
       <div class="sprint-actions">
         @if (sprint.status === 'planned') {
         <button class="btn-primary btn-sm" (click)="startSprint(sprint)">Start sprint</button>
-        <button class="btn-icon-ghost" (click)="deleteSprint(sprint)" title="Delete sprint">
+        <button class="btn-icon-ghost" (click)="deleteSprint(sprint)" [matTooltip]="'Delete sprint'">
           <mat-icon>delete_outline</mat-icon>
         </button>
         }
@@ -201,7 +201,7 @@
           <div class="assignee-avatar assignee-avatar--none" title="Unassigned">?</div>
           }
           <span class="lozenge lozenge--{{ task.status }} lozenge--sm">{{ task.status | titlecase }}</span>
-          <button class="btn-icon-ghost remove-btn" title="Remove from sprint"
+          <button class="btn-icon-ghost remove-btn" [matTooltip]="'Remove from sprint'"
             (click)="$event.stopPropagation(); removeTaskFromSprint(task, sprint)">
             <mat-icon>remove_circle_outline</mat-icon>
           </button>

@@ -4,6 +4,8 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { RouterModule, Routes } from '@angular/router';
 import { DragDropModule } from '@angular/cdk/drag-drop';
 import { MatIconModule } from '@angular/material/icon';
+import { MatSnackBarModule } from '@angular/material/snack-bar';
+import { MatTooltipModule } from '@angular/material/tooltip';
 import { ProjectDetailComponent } from './project-detail.component';
 import { TaskDetailComponent } from './task-detail.component';
 import { ProjectSettingsComponent } from './project-settings.component';
@@ -34,6 +36,8 @@ const routes: Routes = [
     ReactiveFormsModule,
     DragDropModule,
     MatIconModule,
+    MatSnackBarModule,
+    MatTooltipModule,
     SharedModule,
     RouterModule.forChild(routes),
   ],

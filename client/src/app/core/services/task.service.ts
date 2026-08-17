@@ -58,4 +58,9 @@ export class TaskService {
   getSubtasks(taskId: number): Observable<Task[]> {
     return this.http.get<Task[]>(`${this.api}/tasks/${taskId}/subtasks`);
   }
+
+  searchTasks(projectId: number, q: string): Observable<Task[]> {
+    const params = new HttpParams().set('q', q);
+    return this.http.get<Task[]>(`${this.api}/projects/${projectId}/search`, { params });
+  }
 }

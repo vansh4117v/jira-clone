@@ -17,8 +17,8 @@
     </nav>
     <div class="header-actions">
       <button class="btn-danger btn-sm" (click)="requestDelete()">Delete</button>
-      <button class="icon-btn" (click)="goBack()" title="Close">
-        <mat-icon style="font-size:16px;width:16px;height:16px">close</mat-icon>
+      <button class="icon-btn" (click)="goBack()" [matTooltip]="'Close'">
+        <mat-icon class="btn-icon">close</mat-icon>
       </button>
     </div>
   </div>
@@ -48,7 +48,7 @@
         </div>
       </div>
       } @else {
-      <h1 class="task-title-large" (click)="startEditTitle()" title="Click to edit">{{ task()!.title }}</h1>
+      <h1 class="task-title-large" (click)="startEditTitle()" [matTooltip]="'Click to edit'">{{ task()!.title }}</h1>
       }
 
       <div class="task-actions-row">
@@ -114,6 +114,13 @@
             (click)="switchTab('history')">
             History
           </button>
+          <button class="tab-btn" [class.tab-btn--active]="activeTab() === 'attachments'"
+            (click)="switchTab('attachments')">
+            Attachments
+            @if (attachments().length > 0) {
+            <span class="tab-badge">{{ attachments().length }}</span>
+            }
+          </button>
         </div>
 
         @if (activeTab() === 'comments') {
@@ -129,8 +136,8 @@
                 <span class="comment-author">{{ c.user?.name || 'Unknown' }}</span>
                 <span class="comment-time">{{ relativeTime(c.created_at) }}</span>
                 @if (c.user_id === currentUserId()) {
-                <button class="comment-delete-btn" (click)="deleteComment(c.id)" title="Delete comment">
-                  <mat-icon style="font-size:14px;width:14px;height:14px">delete</mat-icon>
+                <button class="comment-delete-btn" (click)="deleteComment(c.id)" [matTooltip]="'Delete comment'">
+                  <mat-icon class="chip-icon">delete</mat-icon>
                 </button>
                 }
               </div>
@@ -157,6 +164,61 @@
               </div>
             </div>
           </div>
+        </div>
+        } @else if (activeTab() === 'attachments') {
+        <div class="attachments-section">
+
+          <!-- Upload row -->
+          <div class="attachment-upload-row">
+            <label class="attachment-upload-btn" [class.is-uploading]="uploadingAttachment()">
+              @if (uploadingAttachment()) {
+              <mat-icon class="spinner-icon">sync</mat-icon>
+              <span>Uploading…</span>
+              } @else {
+              <mat-icon>attach_file</mat-icon>
+              <span>Attach file</span>
+              }
+              <input type="file" (change)="onFileSelected($event)" [disabled]="uploadingAttachment()" hidden>
+            </label>
+            <span class="attachment-size-hint">Max 10 MB per file</span>
+          </div>
+
+          @if (attachmentError()) {
+          <div class="attachment-error">
+            <mat-icon class="chip-icon">error_outline</mat-icon>
+            {{ attachmentError() }}
+          </div>
+          }
+
+          @if (loadingAttachments()) {
+          <p class="tab-loading">Loading…</p>
+          } @else {
+          @for (a of attachments(); track a.id) {
+          <div class="attachment-item">
+            <div class="attachment-icon">
+              <mat-icon>insert_drive_file</mat-icon>
+            </div>
+            <div class="attachment-info">
+              <a class="attachment-name" [href]="a.file_url" target="_blank" rel="noopener">{{ a.file_name }}</a>
+              <div class="attachment-meta">
+                <span>{{ formatFileSize(a.file_size) }}</span>
+                <span class="meta-sep">·</span>
+                <span>{{ uploaderName(a.uploaded_by) }}</span>
+                <span class="meta-sep">·</span>
+                <span>{{ relativeTime(a.created_at) }}</span>
+              </div>
+            </div>
+            @if (canDeleteAttachment(a)) {
+            <button class="attachment-delete-btn" (click)="deleteAttachmentItem(a.id)" [matTooltip]="'Delete attachment'">
+              <mat-icon class="chip-icon">delete</mat-icon>
+            </button>
+            }
+          </div>
+          } @empty {
+          <p class="tab-empty">No attachments yet.</p>
+          }
+          }
+
         </div>
         } @else {
         <div class="history-section">

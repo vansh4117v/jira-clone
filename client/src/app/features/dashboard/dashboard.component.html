@@ -2,7 +2,7 @@
   <header class="page-header">
     <h1>Your projects</h1>
     <button class="btn-primary" (click)="openModal()">
-      <span class="btn-icon">+</span> New project
+      <mat-icon class="btn-icon">add</mat-icon> New project
     </button>
   </header>
 
@@ -47,7 +47,9 @@
   <div class="modal" (click)="$event.stopPropagation()">
     <div class="modal-header">
       <h2>New project</h2>
-      <button class="modal-close" (click)="closeModal()">✕</button>
+      <button class="modal-close" (click)="closeModal()">
+        <mat-icon class="btn-icon">close</mat-icon>
+      </button>
     </div>
 
     <form [formGroup]="createForm" (ngSubmit)="onCreateSubmit()" novalidate>

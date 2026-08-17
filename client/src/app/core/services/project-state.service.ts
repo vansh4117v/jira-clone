@@ -1,5 +1,5 @@
 import { inject, Injectable, signal, computed } from '@angular/core';
-import { forkJoin, Observable, tap } from 'rxjs';
+import { forkJoin, Observable, Subject, tap, debounceTime, distinctUntilChanged, switchMap, of, catchError, throwError } from 'rxjs';
 import { Project } from '../models/project.model';
 import { Task, Label } from '../models/task.model';
 import { ProjectService, ProjectMember } from './project.service';
@@ -27,6 +27,13 @@ export class ProjectStateService {
   readonly filterAssignee = signal<number | null>(null);
   readonly filterPriority = signal<string | null>(null);
   readonly filterLabel = signal<number | null>(null);
+
+  // Search signals
+  readonly searchQuery = signal<string>('');
+  readonly searchResults = signal<Task[]>([]);
+  readonly searchLoading = signal<boolean>(false);
+  readonly searchActive = signal<boolean>(false);
+  private readonly searchSubject = new Subject<string>();
 
   // Derived filtered tasks
   readonly filteredTasks = computed(() => {
@@ -59,6 +66,7 @@ export class ProjectStateService {
     if (this.currentProjectId() !== projectId) {
       this.resetState();
       this.currentProjectId.set(projectId);
+      this.setupSearchPipeline(projectId);
     }
     this.loading.set(true);
     this.error.set(null);
@@ -81,6 +89,48 @@ export class ProjectStateService {
     });
 
     this.refreshTasks();
+  }
+
+  private setupSearchPipeline(projectId: number): void {
+    this.searchSubject.pipe(
+      debounceTime(300),
+      distinctUntilChanged(),
+      switchMap(q => {
+        if (!q.trim()) {
+          this.searchResults.set([]);
+          this.searchLoading.set(false);
+          this.searchActive.set(false);
+          return of([]);
+        }
+        this.searchLoading.set(true);
+        this.searchActive.set(true);
+        return this.taskService.searchTasks(projectId, q);
+      }),
+    ).subscribe({
+      next: results => {
+        this.searchResults.set(results);
+        this.searchLoading.set(false);
+      },
+      error: () => {
+        this.searchLoading.set(false);
+      }
+    });
+  }
+
+  setSearchQuery(q: string): void {
+    this.searchQuery.set(q);
+    if (!q.trim()) {
+      this.searchActive.set(false);
+      this.searchResults.set([]);
+    }
+    this.searchSubject.next(q);
+  }
+
+  clearSearch(): void {
+    this.searchQuery.set('');
+    this.searchResults.set([]);
+    this.searchActive.set(false);
+    this.searchLoading.set(false);
   }
 
   loadTaskDetail(taskId: number): Observable<TaskWithSubtasks> {
@@ -142,7 +192,26 @@ export class ProjectStateService {
   }
 
   updateTaskStatus(taskId: number, status: string): Observable<Task> {
-    return this.updateTask(taskId, { status });
+    // Snapshot previous state for rollback
+    const previous = this.rawTasks();
+    // Optimistic: mutate signal immediately
+    this.rawTasks.update(tasks =>
+      tasks.map(t => t.id === taskId ? { ...t, status: status as Task['status'] } : t)
+    );
+
+    return this.taskService.updateTask(taskId, { status }).pipe(
+      tap(updated => {
+        // Sync any server-side fields (updated_at, etc.) that came back
+        this.rawTasks.update(tasks =>
+          tasks.map(t => t.id === taskId ? { ...t, ...updated } : t)
+        );
+      }),
+      catchError(err => {
+        // Revert to pre-optimistic snapshot
+        this.rawTasks.set(previous);
+        return throwError(() => err);
+      })
+    );
   }
 
   deleteTask(taskId: number): Observable<Task> {
@@ -264,6 +333,7 @@ export class ProjectStateService {
     this.error.set(null);
     this.selectedTask.set(null);
     this.resetFilters();
+    this.clearSearch();
   }
 
   private buildTaskTree(tasks: Task[]): Task[] {

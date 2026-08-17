@@ -33,5 +33,15 @@
     background: #DFE1E6;
     color: #6B778C;
     border: 1px dashed #A5ADBA;
+
+    .avatar-person-icon {
+      font-size: 14px !important;
+      width: 14px !important;
+      height: 14px !important;
+      line-height: 1 !important;
+      display: flex !important;
+      align-items: center;
+      justify-content: center;
+    }
   }
 }

@@ -1,3 +1,5 @@
+import re
+
 from sqlalchemy import select
 from sqlalchemy.orm import Session, joinedload, selectinload
 
@@ -52,11 +54,39 @@ class TaskService:
 
         return self.db.execute(stmt).scalars().all()
 
+    # Matches "TSK-42", "tsk-042", or a bare integer like "42".
+    _KEY_RE = re.compile(r"^(?:tsk-)?(\d+)$", re.IGNORECASE)
+
     def search_tasks_in_project(self, project_id: int, query_str: str) -> list[Task]:
         if not query_str or not query_str.strip():
             return []
-        pattern = f"%{query_str.strip()}%"
-        stmt = (
+
+        q = query_str.strip()
+
+        # ── Fast path: exact task-key lookup ──────────────────────────────────
+        # The task key displayed in the UI is "TSK-{id}" but there is no
+        # dedicated column; the numeric id *is* the key.  Handle both
+        # "TSK-<n>" (case-insensitive) and bare integer strings.
+        key_match = self._KEY_RE.match(q)
+        if key_match:
+            task_id = int(key_match.group(1))
+            key_stmt = (
+                select(Task)
+                .options(
+                    selectinload(Task.parent),
+                    selectinload(Task.children),
+                    selectinload(Task.labels),
+                )
+                .where(Task.project_id == project_id, Task.id == task_id)
+            )
+            task = self.db.execute(key_stmt).scalars().first()
+            if task:
+                return [task]
+            # No task with that id in this project → fall through to ILIKE.
+
+        # ── ILIKE fallback (title / description) ─────────────────────────────
+        pattern = f"%{q}%"
+        ilike_stmt = (
             select(Task)
             .options(
                 selectinload(Task.parent),
@@ -68,7 +98,7 @@ class TaskService:
                 (Task.title.ilike(pattern) | Task.description.ilike(pattern)),
             )
         )
-        return self.db.execute(stmt).scalars().all()
+        return self.db.execute(ilike_stmt).scalars().all()
 
     def get_task_by_id(self, task_id: int) -> Task | None:
         stmt = (

@@ -6,11 +6,13 @@ from sqlalchemy.orm import Session
 from config.config import oauth2_scheme
 from config.db import get_db
 from exceptions.exceptions import ForbiddenError, NotFoundError, UnauthorizedError
+from models.attachment import Attachment
 from models.label import Label
 from models.project import Project
 from models.sprint import Sprint
 from models.task import Task
 from models.user import User
+from services.attachment import AttachmentService
 from services.auth import AuthService
 from services.comment import CommentService
 from services.email import EmailService
@@ -195,6 +197,30 @@ def check_ownership_for_sprint(
     return sprint
 
 
+def get_attachment_service(db: Session = Depends(get_db)) -> AttachmentService:
+    return AttachmentService(db)
+
+
+def check_access_for_attachment_task(
+    task_id: int,
+    current_user: Annotated[User, Depends(get_current_user)],
+    project_service: Annotated[ProjectService, Depends(get_project_service)],
+    task_service: Annotated[TaskService, Depends(get_task_service)],
+) -> Project:
+    """Confirms the caller is a project member for the given task and returns
+    the project (needed downstream for owner-check on delete)."""
+    task = task_service.get_task_by_id(task_id)
+    if not task:
+        raise NotFoundError("Task not found")
+    project = project_service.get_project_by_id(task.project_id)
+    if not project:
+        raise NotFoundError("Project not found")
+    member = project_service.check_project_membership(project.id, current_user.id)
+    if not member:
+        raise ForbiddenError("You do not have access to this task")
+    return project
+
+
 CurrentUser = Annotated[User, Depends(get_current_user)]
 checkProjectOwnership = Annotated[Project, Depends(check_project_ownership)]
 checkProjectMembership = Annotated[Project, Depends(check_project_membership)]
@@ -202,4 +228,5 @@ checkAccessForTask = Annotated[Task, Depends(check_access_for_task)]
 checkAccessForLabel = Annotated[Label, Depends(check_access_for_label)]
 checkAccessForSprint = Annotated[Sprint, Depends(check_access_for_sprint)]
 checkOwnershipForSprint = Annotated[Sprint, Depends(check_ownership_for_sprint)]
+checkAccessForAttachmentTask = Annotated[Project, Depends(check_access_for_attachment_task)]
 

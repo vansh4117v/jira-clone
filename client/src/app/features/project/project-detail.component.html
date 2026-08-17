@@ -11,41 +11,74 @@
   <div class="project-header">
     <div class="header-main">
       <div class="project-icon">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
-          <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14H9V8h2v8zm4 0h-2V8h2v8z" />
-        </svg>
+        <mat-icon>folder</mat-icon>
       </div>
       <h1 class="project-name">{{ project()?.name }}</h1>
     </div>
     <div class="header-actions">
       <button class="btn-primary btn-sm" (click)="openModal('todo')">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" style="margin-right: 4px;">
-          <path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z" />
-        </svg>
+        <mat-icon class="btn-icon">add</mat-icon>
         Create task
       </button>
       <button class="btn-secondary btn-sm" (click)="openLabelsModal()">Manage labels</button>
       <button class="btn-secondary btn-sm" (click)="openInviteModal()">Invite member</button>
-      <a [routerLink]="['/projects', projectId, 'settings']" class="btn-secondary btn-sm">⚙ Project Settings</a>
+      <a [routerLink]="['/projects', projectId, 'settings']" class="btn-secondary btn-sm">
+        <mat-icon class="btn-icon">settings</mat-icon> Project Settings
+      </a>
     </div>
   </div>
 
   <div class="filter-bar">
-    <div class="view-toggle-group">
-      <button type="button" class="view-toggle-btn" [class.active]="activeView() === 'board'"
-        (click)="setView('board')">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
-          <path d="M4 4h4v16H4V4zm6 0h4v10h-4V4zm6 0h4v14h-4V4z" />
-        </svg>
-        Board
-      </button>
-      <button type="button" class="view-toggle-btn" [class.active]="activeView() === 'list'" (click)="setView('list')">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
-          <path
-            d="M4 10.5c-.83 0-1.5.67-1.5 1.5s.67 1.5 1.5 1.5 1.5-.67 1.5-1.5-.67-1.5-1.5-1.5zm0-6c-.83 0-1.5.67-1.5 1.5S3.17 7.5 4 7.5 5.5 6.83 5.5 6s-.67-1.5-1.5-1.5zm0 12c-.83 0-1.5.68-1.5 1.5s.68 1.5 1.5 1.5 1.5-.68 1.5-1.5-.67-1.5-1.5-1.5zM7 19h14v-2H7v2zm0-6h14v-2H7v2zm0-8v2h14V5H7z" />
-        </svg>
-        List
-      </button>
+    <div class="filter-bar-left">
+      <div class="view-toggle-group">
+        <button type="button" class="view-toggle-btn" [class.active]="activeView() === 'board'"
+          (click)="setView('board')">
+          <mat-icon class="btn-icon">view_column</mat-icon>
+          Board
+        </button>
+        <button type="button" class="view-toggle-btn" [class.active]="activeView() === 'list'" (click)="setView('list')">
+          <mat-icon class="btn-icon">format_list_bulleted</mat-icon>
+          List
+        </button>
+      </div>
+
+      <div class="search-box" [class.has-results]="state.searchActive()">
+        <mat-icon class="search-icon">search</mat-icon>
+        <input
+          id="task-search-input"
+          type="text"
+          placeholder="Search tasks…"
+          [(ngModel)]="searchQuery"
+          (keydown.escape)="clearSearch()"
+        />
+        @if (searchQuery) {
+          <button class="search-clear-btn" (click)="clearSearch()" [matTooltip]="'Clear search'">
+            <mat-icon class="btn-icon">close</mat-icon>
+          </button>
+        }
+
+        @if (state.searchActive()) {
+        <div class="search-dropdown" id="search-dropdown">
+          @if (state.searchLoading()) {
+            <div class="search-spinner-row">
+              <span class="search-spinner"></span>
+              <span>Searching…</span>
+            </div>
+          } @else if (state.searchResults().length === 0) {
+            <div class="search-empty">No tasks match "{{ searchQuery }}"</div>
+          } @else {
+            @for (t of state.searchResults(); track t.id) {
+            <div class="search-result-row" (click)="goToTask(t.id)" role="button" tabindex="0"
+              (keydown.enter)="goToTask(t.id)">
+              <span class="search-result-icon" [class]="'priority-dot priority-' + t.priority"></span>
+              <span class="search-result-title">{{ t.title }}</span>
+              <span class="search-result-status lozenge lozenge--{{ t.status }}">{{ t.status | titlecase }}</span>
+            </div>
+            }
+          }
+        </div>
+        }
+      </div>
     </div>
 
     <div class="filter-selectors">
@@ -107,9 +140,7 @@
         @if (tasksForSection(section.key).length > 0) {
         <div class="create-issue-row">
           <button class="create-issue-btn" (click)="openModal(section.key)">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z" />
-            </svg>
+            <mat-icon class="btn-icon">add</mat-icon>
             Create issue
           </button>
         </div>

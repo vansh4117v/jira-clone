@@ -36,6 +36,12 @@ export class ProjectDetailComponent implements OnInit {
   get filterLabel(): number | null { return this.state.filterLabel(); }
   set filterLabel(val: number | null) { this.state.setFilterLabel(val); }
 
+  // Search
+  get searchQuery(): string { return this.state.searchQuery(); }
+  set searchQuery(val: string) { this.state.setSearchQuery(val); }
+
+  clearSearch(): void { this.state.clearSearch(); }
+
   // Labels management modal
   showLabelsModal = signal(false);
   newLabelName = '';

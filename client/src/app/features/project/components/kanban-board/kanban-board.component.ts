@@ -50,14 +50,12 @@ export class KanbanBoardComponent {
     const task = event.previousContainer.data[event.previousIndex];
     if (!task || task.status === targetStatus) return;
 
-    const oldStatus = task.status;
     this.errorMessage.set(null);
 
     // Optimistically update status via state service
     this.state.updateTaskStatus(task.id, targetStatus).subscribe({
       error: (err) => {
-        // Revert on error
-        this.state.updateTaskStatus(task.id, oldStatus).subscribe();
+        // rawTasks already reverted by updateTaskStatus's catchError
         this.errorMessage.set(err?.error?.detail || `Failed to move TSK-${task.id} to ${targetStatus}`);
         setTimeout(() => this.errorMessage.set(null), 4000);
       }

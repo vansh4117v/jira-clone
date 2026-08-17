@@ -49,6 +49,17 @@
   &.subtask-icon {
     background: v.$color-teal;
   }
+
+  .subtask-type-icon {
+    font-size: 10px !important;
+    width: 10px !important;
+    height: 10px !important;
+    line-height: 1 !important;
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+  }
 }
 
 .issue-key {

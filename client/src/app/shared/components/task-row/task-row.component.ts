@@ -1,5 +1,6 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { MatIconModule } from '@angular/material/icon';
 import { Task } from '../../../core/models/task.model';
 import { ProjectMember } from '../../../core/services/project.service';
 import { AvatarComponent } from '../avatar/avatar.component';
@@ -9,7 +10,7 @@ import { StatusLozengeComponent } from '../status-lozenge/status-lozenge.compone
 @Component({
   selector: 'app-task-row',
   standalone: true,
-  imports: [CommonModule, AvatarComponent, LabelChipComponent, StatusLozengeComponent],
+  imports: [CommonModule, MatIconModule, AvatarComponent, LabelChipComponent, StatusLozengeComponent],
   templateUrl: './task-row.component.html',
   styleUrl: './task-row.component.scss'
 })

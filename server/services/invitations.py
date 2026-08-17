@@ -37,7 +37,10 @@ class InvitationService:
     ) -> Invitation:
         existing = self.get_invitation_by_email(invitation_data.email, project.id)
         if existing and existing.status == InvitationStatus.pending:
-            if existing.expires_at > datetime.now(timezone.utc):
+            expires_at = existing.expires_at
+            if expires_at.tzinfo is None:
+                expires_at = expires_at.replace(tzinfo=timezone.utc)
+            if expires_at > datetime.now(timezone.utc):
                 raise BadRequestError(
                     "An active invitation has already been sent to this email for this project"
                 )

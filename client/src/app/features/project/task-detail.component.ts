@@ -1,16 +1,23 @@
-import { Component, inject, OnInit, signal, computed } from '@angular/core';
+import { Component, inject, OnInit, OnDestroy, signal, computed } from '@angular/core';
 import { FormBuilder, FormControl, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Location } from '@angular/common';
+import { MatSnackBar } from '@angular/material/snack-bar';
 import { Task } from '../../core/models/task.model';
 import { Comment } from '../../core/models/comment.model';
 import { TaskHistoryEntry } from '../../core/models/task-history.model';
 import { Sprint } from '../../core/models/sprint.model';
+import { Attachment } from '../../core/models/attachment.model';
 import { ProjectStateService } from '../../core/services/project-state.service';
 import { CommentService } from '../../core/services/comment.service';
 import { TaskHistoryService } from '../../core/services/task-history.service';
 import { AuthService } from '../../core/services/auth.service';
 import { SprintService } from '../../core/services/sprint.service';
+import { AttachmentService } from '../../core/services/attachment.service';
+import { Subject, interval } from 'rxjs';
+import { switchMap, takeUntil } from 'rxjs/operators';
+
+const COMMENT_POLL_INTERVAL_MS = 15_000;
 
 @Component({
   selector: 'app-task-detail',
@@ -18,7 +25,7 @@ import { SprintService } from '../../core/services/sprint.service';
   templateUrl: './task-detail.component.html',
   styleUrl: './task-detail.component.scss',
 })
-export class TaskDetailComponent implements OnInit {
+export class TaskDetailComponent implements OnInit, OnDestroy {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly location = inject(Location);
@@ -28,6 +35,8 @@ export class TaskDetailComponent implements OnInit {
   private readonly historyService = inject(TaskHistoryService);
   private readonly authService = inject(AuthService);
   private readonly sprintService = inject(SprintService);
+  private readonly attachmentService = inject(AttachmentService);
+  private readonly snackBar = inject(MatSnackBar);
 
   projectId = 0;
   taskId = 0;
@@ -42,8 +51,8 @@ export class TaskDetailComponent implements OnInit {
   readonly members = this.state.members;
   readonly projectLabels = this.state.labels;
 
-  // Comments / History tab
-  activeTab = signal<'comments' | 'history'>('comments');
+  // Comments / History / Attachments tab
+  activeTab = signal<'comments' | 'history' | 'attachments'>('comments');
   comments = signal<Comment[]>([]);
   history = signal<TaskHistoryEntry[]>([]);
   sprints = signal<Sprint[]>([]);
@@ -51,6 +60,18 @@ export class TaskDetailComponent implements OnInit {
   submittingComment = signal(false);
   loadingComments = signal(false);
   loadingHistory = signal(false);
+
+  // Attachments
+  attachments = signal<Attachment[]>([]);
+  loadingAttachments = signal(false);
+  uploadingAttachment = signal(false);
+  attachmentError = signal<string | null>(null);
+  readonly MAX_UPLOAD_BYTES = 10 * 1024 * 1024; // 10 MB
+
+  /** Emits once on component destroy to clean up all subscriptions. */
+  private readonly destroy$ = new Subject<void>();
+  /** Emits to stop the current poll stream (e.g. when leaving the comments tab). */
+  private readonly stopPoll$ = new Subject<void>();
 
   readonly currentUserId = computed(() => this.authService.currentUserValue?.id ?? 0);
 
@@ -140,9 +161,36 @@ export class TaskDetailComponent implements OnInit {
   loadComments(): void {
     this.loadingComments.set(true);
     this.commentService.getComments(this.taskId).subscribe({
-      next: (list) => { this.comments.set(list); this.loadingComments.set(false); },
+      next: (list) => {
+        this.comments.set(list);
+        this.loadingComments.set(false);
+        // Start polling only after the initial load succeeds.
+        this.startCommentPolling();
+      },
       error: () => this.loadingComments.set(false),
     });
+  }
+
+  private startCommentPolling(): void {
+    // Cancel any existing poll for this task before starting a new one.
+    this.stopPoll$.next();
+
+    interval(COMMENT_POLL_INTERVAL_MS)
+      .pipe(
+        switchMap(() => this.commentService.getComments(this.taskId)),
+        takeUntil(this.stopPoll$),
+        takeUntil(this.destroy$),
+      )
+      .subscribe({
+        next: (fresh) => {
+          const knownIds = new Set(this.comments().map((c) => c.id));
+          const newOnes = fresh.filter((c) => !knownIds.has(c.id));
+          if (newOnes.length > 0) {
+            this.comments.update((list) => [...list, ...newOnes]);
+          }
+        },
+        error: () => {},
+      });
   }
 
   loadHistory(): void {
@@ -154,9 +202,23 @@ export class TaskDetailComponent implements OnInit {
     });
   }
 
-  switchTab(tab: 'comments' | 'history'): void {
+  switchTab(tab: 'comments' | 'history' | 'attachments'): void {
     this.activeTab.set(tab);
-    if (tab === 'history') this.loadHistory();
+    if (tab === 'history') {
+      this.stopPoll$.next();
+      this.loadHistory();
+    } else if (tab === 'attachments') {
+      this.stopPoll$.next();
+      this.loadAttachments();
+    } else {
+      this.startCommentPolling();
+    }
+  }
+
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
+    this.stopPoll$.complete();
   }
 
   submitComment(): void {
@@ -309,6 +371,73 @@ export class TaskDetailComponent implements OnInit {
     if (!this.task()?.parent_id) return;
     this.patch({ parent_id: null });
   }
+
+
+  loadAttachments(): void {
+    if (this.loadingAttachments()) return;
+    this.loadingAttachments.set(true);
+    this.attachmentService.getAttachments(this.taskId).subscribe({
+      next: (list) => { this.attachments.set(list); this.loadingAttachments.set(false); },
+      error: () => this.loadingAttachments.set(false),
+    });
+  }
+
+  onFileSelected(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    if (!file) return;
+    // Reset so selecting the same file again triggers change.
+    input.value = '';
+    this.startUpload(file);
+  }
+
+  private startUpload(file: File): void {
+    this.attachmentError.set(null);
+    if (file.size > this.MAX_UPLOAD_BYTES) {
+      this.attachmentError.set(`File exceeds 10 MB limit (${this.formatFileSize(file.size)}).`);
+      return;
+    }
+    this.uploadingAttachment.set(true);
+    this.attachmentService.uploadAttachment(this.taskId, file).subscribe({
+      next: (attachment) => {
+        this.attachments.update(list => [...list, attachment]);
+        this.uploadingAttachment.set(false);
+      },
+      error: (err) => {
+        this.uploadingAttachment.set(false);
+        const msg = err?.error?.detail ?? err?.message ?? 'Upload failed.';
+        this.attachmentError.set(msg);
+        this.snackBar.open(msg, 'Dismiss', { duration: 5000 });
+      },
+    });
+  }
+
+  deleteAttachmentItem(id: number): void {
+    this.attachmentService.deleteAttachment(id).subscribe({
+      next: () => this.attachments.update(list => list.filter(a => a.id !== id)),
+      error: (err) => {
+        const msg = err?.error?.detail ?? 'Delete failed.';
+        this.snackBar.open(msg, 'Dismiss', { duration: 4000 });
+      },
+    });
+  }
+
+  canDeleteAttachment(a: Attachment): boolean {
+    const uid = this.currentUserId();
+    const projectOwnerId = this.project()?.created_by;
+    return a.uploaded_by === uid || projectOwnerId === uid;
+  }
+
+  uploaderName(uploadedBy: number): string {
+    return this.members().find(m => m.user_id === uploadedBy)?.user.name ?? `User #${uploadedBy}`;
+  }
+
+  formatFileSize(bytes: number): string {
+    if (bytes < 1024) return `${bytes} B`;
+    if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+    return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+  }
+
 
   requestDelete(): void { this.confirmDelete.set(true); }
   cancelDelete():  void { this.confirmDelete.set(false); }

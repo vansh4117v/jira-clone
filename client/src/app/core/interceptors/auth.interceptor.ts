@@ -7,7 +7,11 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
   const token = localStorage.getItem('jira_token');
   const router = inject(Router);
 
-  const outgoing = token
+  // Never attach our Authorization header to presigned S3 URLs —
+  // S3 signs specific headers and an extra Authorization causes SignatureDoesNotMatch.
+  const isS3Request = req.url.includes('amazonaws.com');
+
+  const outgoing = token && !isS3Request
     ? req.clone({ setHeaders: { Authorization: `Bearer ${token}` } })
     : req;
 
