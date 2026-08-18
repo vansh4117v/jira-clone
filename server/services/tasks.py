@@ -63,10 +63,7 @@ class TaskService:
 
         q = query_str.strip()
 
-        # ── Fast path: exact task-key lookup ──────────────────────────────────
-        # The task key displayed in the UI is "TSK-{id}" but there is no
-        # dedicated column; the numeric id *is* the key.  Handle both
-        # "TSK-<n>" (case-insensitive) and bare integer strings.
+        # Try exact task-key lookup first (TSK-42 or bare int)
         key_match = self._KEY_RE.match(q)
         if key_match:
             task_id = int(key_match.group(1))
@@ -82,9 +79,8 @@ class TaskService:
             task = self.db.execute(key_stmt).scalars().first()
             if task:
                 return [task]
-            # No task with that id in this project → fall through to ILIKE.
 
-        # ── ILIKE fallback (title / description) ─────────────────────────────
+        # ILIKE fallback on title and description
         pattern = f"%{q}%"
         ilike_stmt = (
             select(Task)
@@ -122,7 +118,7 @@ class TaskService:
                 )
             if parent_task.project_id != project_id:
                 raise BadRequestError("Parent task must belong to the same project.")
-            if parent_task.status == TaskStatus.done or parent_task.status == "done":
+            if parent_task.status == TaskStatus.done:
                 raise BadRequestError("Cannot create a subtask for a completed task.")
             if parent_task.parent_id is not None:
                 raise BadRequestError("Cannot create a subtask for a subtask.")
@@ -229,10 +225,7 @@ class TaskService:
                     )
                 if parent_task.project_id != task.project_id:
                     raise BadRequestError("Parent task must belong to the same project.")
-                if (
-                    parent_task.status == TaskStatus.done
-                    or parent_task.status == "done"
-                ):
+                if parent_task.status == TaskStatus.done:
                     raise BadRequestError(
                         "Cannot assign a subtask to a completed task."
                     )

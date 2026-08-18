@@ -30,7 +30,6 @@ class DueTaskCronService:
             .options(joinedload(Task.assignee))
             .where(
                 Task.status != TaskStatus.done,
-                Task.status != "done",
                 Task.due_date.isnot(None),
                 Task.due_date >= now,
                 Task.due_date <= due_threshold,

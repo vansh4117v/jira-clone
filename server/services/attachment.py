@@ -1,16 +1,3 @@
-"""
-AttachmentService — all S3 and DB logic for file attachments.
-
-Design notes:
-- The Attachment.file_url column stores the S3 *object key*, not a public URL.
-  A presigned GET URL is generated fresh on every list request (10-minute expiry).
-- Uploads: the client receives a presigned PUT URL (5-minute expiry) for direct
-  browser-to-S3 upload.  The DB row is only created after the client confirms
-  the upload succeeded by calling POST /tasks/{id}/attachments.
-- Deletes: S3 object is deleted first; if that fails the DB row is NOT removed so
-  we never end up with orphaned DB records pointing to missing S3 objects.
-"""
-
 import re
 import uuid
 
@@ -25,8 +12,7 @@ from models.attachment import Attachment
 from models.task import Task
 
 
-_UNSAFE_RE = re.compile(r"[^\w.\-]")  # keep word chars, dots, hyphens
-
+_UNSAFE_RE = re.compile(r"[^\w.\-]") 
 
 def _sanitize_filename(name: str) -> str:
     """Strip path separators and characters that are unsafe in S3 keys."""
@@ -41,7 +27,7 @@ def _make_s3_client():
         "s3",
         region_name=settings.aws_region,
         aws_access_key_id=settings.aws_access_key_id,
-        aws_secret_access_key=settings.aws_secret_access_key,
+        aws_secret_access_key=settings.aws_secret_access_key.get_secret_value(),
         config=Config(signature_version="s3v4"),
         endpoint_url=f"https://s3.{settings.aws_region}.amazonaws.com"
     )
@@ -144,15 +130,7 @@ class AttachmentService:
         requesting_user_id: int,
         project_service,          # ProjectService — avoid circular import with type hint
     ) -> dict:
-        """
-        Delete permission: uploader OR project owner.
 
-        Resolves the project via project_service so the caller (router) doesn't
-        need to know the task_id or project_id up front.
-
-        S3 object is removed first.  If that fails, the DB row is preserved so
-        we never end up with orphaned DB records pointing to missing S3 objects.
-        """
         attachment = self.db.execute(
             select(Attachment).where(Attachment.id == attachment_id)
         ).scalar_one_or_none()
@@ -181,6 +159,19 @@ class AttachmentService:
         if not (is_uploader or is_owner):
             raise ForbiddenError("You are not authorised to delete this attachment")
 
+        # Snapshot metadata before deletion — file_url returns the raw S3 key
+        # (object is about to be gone; a presigned URL would just 404).
+        snapshot = {
+            "id": attachment.id,
+            "task_id": attachment.task_id,
+            "uploaded_by": attachment.uploaded_by,
+            "file_name": attachment.file_name,
+            "file_url": "",
+            "file_size": attachment.file_size,
+            "file_type": attachment.file_type,
+            "created_at": attachment.created_at,
+        }
+
         # Delete from S3 first — if this raises, the DB row survives.
         try:
             self._s3.delete_object(Bucket=self._bucket, Key=attachment.file_url)
@@ -195,21 +186,3 @@ class AttachmentService:
         self.db.commit()
         return snapshot
 
-
-    def _with_presigned_get_safe(self, attachment: Attachment) -> dict:
-        """Like _with_presigned_get but returns a plain-URL fallback on error
-        (used only for the delete response where the object is already gone)."""
-        try:
-            return self._with_presigned_get(attachment)
-        except InternalServerError:
-            # Object already gone; return a placeholder so the response still works.
-            return {
-                "id": attachment.id,
-                "task_id": attachment.task_id,
-                "uploaded_by": attachment.uploaded_by,
-                "file_name": attachment.file_name,
-                "file_url": "",
-                "file_size": attachment.file_size,
-                "file_type": attachment.file_type,
-                "created_at": attachment.created_at,
-            }

@@ -27,7 +27,7 @@ from models.notification import Notification
 from services.hashing import HashingService
 from services.token import TokenService
 
-# ── SQLite in-memory engine ────────────────────────────────────────────────────
+# SQLite in-memory engine for tests
 SQLALCHEMY_TEST_URL = "sqlite:///:memory:"
 
 engine = create_engine(

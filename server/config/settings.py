@@ -16,7 +16,7 @@ class Settings(BaseSettings):
     allowed_origins: str = "http://localhost:4200"
 
     aws_access_key_id: str = ""
-    aws_secret_access_key: str = ""
+    aws_secret_access_key: SecretStr = SecretStr("")
     aws_region: str = "us-east-1"
     s3_bucket_name: str = ""
 
