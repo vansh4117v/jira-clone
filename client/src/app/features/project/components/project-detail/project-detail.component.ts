@@ -1,9 +1,9 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { FormBuilder, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
-import { Task } from '../../core/models/task.model';
-import { ProjectService } from '../../core/services/project.service';
-import { ProjectStateService } from '../../core/services/project-state.service';
+import { Task } from '../../../../core/models/task.model';
+import { ProjectService } from '../../../../core/services/project.service';
+import { ProjectStateService } from '../../../../core/services/project-state.service';
 
 @Component({
   selector: 'app-project-detail',

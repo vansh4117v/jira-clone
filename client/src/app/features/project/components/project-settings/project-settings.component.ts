@@ -2,10 +2,10 @@ import { Component, inject, OnInit, signal } from '@angular/core';
 import { FormBuilder, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { forkJoin } from 'rxjs';
-import { Project } from '../../core/models/project.model';
-import { Label } from '../../core/models/task.model';
-import { ProjectMember, ProjectService } from '../../core/services/project.service';
-import { LabelService } from '../../core/services/label.service';
+import { Project } from '../../../../core/models/project.model';
+import { Label } from '../../../../core/models/task.model';
+import { ProjectMember, ProjectService } from '../../../../core/services/project.service';
+import { LabelService } from '../../../../core/services/label.service';
 
 @Component({
   selector: 'app-project-settings',

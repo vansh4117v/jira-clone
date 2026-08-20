@@ -6,10 +6,10 @@ import { DragDropModule } from '@angular/cdk/drag-drop';
 import { MatIconModule } from '@angular/material/icon';
 import { MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { ProjectDetailComponent } from './project-detail.component';
-import { TaskDetailComponent } from './task-detail.component';
-import { ProjectSettingsComponent } from './project-settings.component';
-import { BacklogComponent } from './backlog.component';
+import { ProjectDetailComponent } from './components/project-detail/project-detail.component';
+import { TaskDetailComponent } from './components/task-detail/task-detail.component';
+import { ProjectSettingsComponent } from './components/project-settings/project-settings.component';
+import { BacklogComponent } from './components/backlog/backlog.component';
 import { KanbanBoardComponent } from './components/kanban-board/kanban-board.component';
 import { TaskService } from '../../core/services/task.service';
 

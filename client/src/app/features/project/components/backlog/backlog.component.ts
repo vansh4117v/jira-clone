@@ -2,11 +2,11 @@ import { Component, inject, OnInit, signal, computed } from '@angular/core';
 import { FormBuilder, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { forkJoin } from 'rxjs';
-import { Sprint } from '../../core/models/sprint.model';
-import { Task } from '../../core/models/task.model';
-import { SprintService } from '../../core/services/sprint.service';
-import { TaskService } from '../../core/services/task.service';
-import { ProjectStateService } from '../../core/services/project-state.service';
+import { Sprint } from '../../../../core/models/sprint.model';
+import { Task } from '../../../../core/models/task.model';
+import { SprintService } from '../../../../core/services/sprint.service';
+import { TaskService } from '../../../../core/services/task.service';
+import { ProjectStateService } from '../../../../core/services/project-state.service';
 
 export interface SprintWithTasks extends Sprint {
   tasks: Task[];

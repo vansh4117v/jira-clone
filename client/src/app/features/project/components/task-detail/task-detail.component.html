@@ -154,7 +154,7 @@
             <div class="comment-input-wrap">
               <textarea class="comment-textarea" [(ngModel)]="newCommentText"
                 placeholder="Add a comment…" rows="2"
-                (keydown.ctrl.enter)="submitComment()"></textarea>
+                (keydown.control.enter)="submitComment()"></textarea>
               <div class="comment-input-actions">
                 <span class="comment-hint">Ctrl+Enter to submit</span>
                 <button class="btn-primary btn-sm" (click)="submitComment()"
