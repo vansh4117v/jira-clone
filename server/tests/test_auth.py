@@ -11,9 +11,10 @@ class TestRegister:
         })
         assert resp.status_code == 201
         body = resp.json()
-        assert "token" in body
-        assert body["user"]["email"] == "newuser@example.com"
-        assert "password" not in body["user"]
+        assert body["email"] == "newuser@example.com"
+        assert "password" not in body
+        # token is in the Set-Cookie header, not the body
+        assert "access_token" in resp.cookies
 
     def test_register_duplicate_email_rejected(self, client, user):
         resp = client.post("/auth/register", json={
@@ -36,8 +37,9 @@ class TestLogin:
         })
         assert resp.status_code == 200
         body = resp.json()
-        assert "access_token" in body
-        assert body["token_type"] == "bearer"
+        assert body["email"] == user.email
+        # token is in the Set-Cookie header, not the body
+        assert "access_token" in resp.cookies
 
     def test_login_wrong_password(self, client, user):
         resp = client.post("/auth/login", data={
@@ -56,7 +58,7 @@ class TestLogin:
 
 class TestProtectedRoutes:
     def test_me_with_valid_token(self, client, user, user_headers):
-        resp = client.get("/auth/me", headers=user_headers)
+        resp = client.get("/auth/me", cookies=user_headers)
         assert resp.status_code == 200
         assert resp.json()["email"] == user.email
 
@@ -65,7 +67,8 @@ class TestProtectedRoutes:
         assert resp.status_code == 401
 
     def test_me_with_invalid_token(self, client):
-        resp = client.get("/auth/me", headers={"Authorization": "Bearer garbage.token.here"})
+        # Malformed cookie — backend's JWT verify raises 401
+        resp = client.get("/auth/me", cookies={"access_token": "garbage.token.here"})
         assert resp.status_code == 401
 
     def test_projects_without_token(self, client):

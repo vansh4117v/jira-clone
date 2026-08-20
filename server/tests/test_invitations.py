@@ -27,7 +27,7 @@ class TestInvitationFlow:
             resp = client.post(
                 f"/projects/{project.id}/invitations",
                 json={"email": "newmember@example.com"},
-                headers=user_headers,
+                cookies=user_headers,
             )
         assert resp.status_code == 201
         assert resp.json()["status"] == "pending"
@@ -37,7 +37,7 @@ class TestInvitationFlow:
             resp = client.post(
                 f"/projects/{project.id}/invitations",
                 json={"email": user.email},
-                headers=user_headers,
+                cookies=user_headers,
             )
         assert resp.status_code == 400
 
@@ -47,22 +47,22 @@ class TestInvitationFlow:
             resp = client.post(
                 f"/projects/{project.id}/invitations",
                 json={"email": "dup@example.com"},
-                headers=user_headers,
+                cookies=user_headers,
             )
         assert resp.status_code == 400
 
     def test_accept_invitation(self, client, db, user, user2, project, user2_headers):
         inv = _seed_invitation(db, project, user, user2.email, token="accepttok")
-        resp = client.post("/invitations/accepttok/accept", headers=user2_headers)
+        resp = client.post("/invitations/accepttok/accept", cookies=user2_headers)
         assert resp.status_code == 200
         assert resp.json()["status"] == "accepted"
 
     def test_accept_already_accepted_fails(self, client, db, user, user2, project, user2_headers):
         _seed_invitation(db, project, user, user2.email, token="alreadytok", status=InvitationStatus.accepted)
-        resp = client.post("/invitations/alreadytok/accept", headers=user2_headers)
+        resp = client.post("/invitations/alreadytok/accept", cookies=user2_headers)
         assert resp.status_code == 400
 
     def test_accept_expired_invitation_fails(self, client, db, user, user2, project, user2_headers):
         _seed_invitation(db, project, user, user2.email, token="expiredtok", days=-1)
-        resp = client.post("/invitations/expiredtok/accept", headers=user2_headers)
+        resp = client.post("/invitations/expiredtok/accept", cookies=user2_headers)
         assert resp.status_code == 400

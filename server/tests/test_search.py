@@ -7,7 +7,7 @@ class TestSearch:
         resp = client.get(
             f"/projects/{project.id}/search",
             params={"q": f"TSK-{task.id}"},
-            headers=user_headers,
+            cookies=user_headers,
         )
         assert resp.status_code == 200
         results = resp.json()
@@ -19,16 +19,16 @@ class TestSearch:
         resp = client.get(
             f"/projects/{project.id}/search",
             params={"q": "Flowline Title"},
-            headers=user_headers,
+            cookies=user_headers,
         )
         assert resp.status_code == 200
         assert any(r["id"] == t.id for r in resp.json())
 
     def test_empty_query_returns_empty(self, client, user_headers, project):
-        resp = client.get(f"/projects/{project.id}/search", params={"q": ""}, headers=user_headers)
+        resp = client.get(f"/projects/{project.id}/search", params={"q": ""}, cookies=user_headers)
         assert resp.status_code == 200
         assert resp.json() == []
 
     def test_non_member_cannot_search(self, client, user2_headers, project):
-        resp = client.get(f"/projects/{project.id}/search", params={"q": "anything"}, headers=user2_headers)
+        resp = client.get(f"/projects/{project.id}/search", params={"q": "anything"}, cookies=user2_headers)
         assert resp.status_code == 403

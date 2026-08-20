@@ -14,7 +14,7 @@ class TestSprintCRUD:
             "name": "Sprint Alpha",
             "start_date": str(today),
             "end_date": str(today + timedelta(days=14)),
-        }, headers=user_headers)
+        }, cookies=user_headers)
         assert resp.status_code == 201
         assert resp.json()["status"] == "planned"
 
@@ -24,18 +24,18 @@ class TestSprintCRUD:
             "name": "Bad Dates",
             "start_date": str(today),
             "end_date": str(today - timedelta(days=1)),
-        }, headers=user_headers)
+        }, cookies=user_headers)
         assert resp.status_code == 400
 
     def test_list_sprints(self, client, user_headers, project, sprint):
-        resp = client.get(f"/projects/{project.id}/sprints", headers=user_headers)
+        resp = client.get(f"/projects/{project.id}/sprints", cookies=user_headers)
         assert resp.status_code == 200
         ids = [s["id"] for s in resp.json()]
         assert sprint.id in ids
 
     def test_delete_sprint(self, client, db, user, user_headers, project):
         s = make_sprint(db, project, "To Delete")
-        resp = client.delete(f"/sprints/{s.id}", headers=user_headers)
+        resp = client.delete(f"/sprints/{s.id}", cookies=user_headers)
         assert resp.status_code == 200
 
     def test_non_owner_cannot_delete_sprint(self, client, db, user, user2, project, sprint):
@@ -43,20 +43,20 @@ class TestSprintCRUD:
         db.add(ProjectMember(project_id=project.id, user_id=user2.id, role="member"))
         db.commit()
         headers = auth_headers(user2)
-        resp = client.delete(f"/sprints/{sprint.id}", headers=headers)
+        resp = client.delete(f"/sprints/{sprint.id}", cookies=headers)
         assert resp.status_code == 403
 
 
 class TestSprintLifecycle:
     def test_start_sprint(self, client, user_headers, sprint):
-        resp = client.post(f"/sprints/{sprint.id}/start", headers=user_headers)
+        resp = client.post(f"/sprints/{sprint.id}/start", cookies=user_headers)
         assert resp.status_code == 200
         assert resp.json()["status"] == "active"
 
     def test_cannot_start_second_active_sprint(self, client, db, user, user_headers, project):
         s1 = make_sprint(db, project, "Sprint 1", SprintStatus.active)
         s2 = make_sprint(db, project, "Sprint 2")
-        resp = client.post(f"/sprints/{s2.id}/start", headers=user_headers)
+        resp = client.post(f"/sprints/{s2.id}/start", cookies=user_headers)
         assert resp.status_code == 400
 
     def test_complete_sprint_moves_non_done_tasks_to_backlog(self, client, db, user, user_headers, project):
@@ -67,7 +67,7 @@ class TestSprintLifecycle:
         done_task.sprint_id = s.id
         db.commit()
 
-        resp = client.post(f"/sprints/{s.id}/complete", headers=user_headers)
+        resp = client.post(f"/sprints/{s.id}/complete", cookies=user_headers)
         assert resp.status_code == 200
 
         db.expire_all()
@@ -76,5 +76,5 @@ class TestSprintLifecycle:
 
     def test_cannot_complete_planned_sprint(self, client, db, user, user_headers, project):
         s = make_sprint(db, project, "Planned")
-        resp = client.post(f"/sprints/{s.id}/complete", headers=user_headers)
+        resp = client.post(f"/sprints/{s.id}/complete", cookies=user_headers)
         assert resp.status_code == 400

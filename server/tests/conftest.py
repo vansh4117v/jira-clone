@@ -91,9 +91,14 @@ def make_user(db, email: str, name: str = "Test User", password: str = "password
     return user
 
 
-def auth_headers(user: User) -> dict:
+def auth_cookies(user: User) -> dict:
+    """Return a cookies dict that authenticates the given user."""
     token = TokenService.create_access_token({"sub": user.email})
-    return {"Authorization": f"Bearer {token}"}
+    return {"access_token": token}
+
+
+# Keep the old name as an alias so test_sprints.py direct call still works
+auth_headers = auth_cookies
 
 
 @pytest.fixture()
@@ -113,17 +118,17 @@ def user3(db) -> User:
 
 @pytest.fixture()
 def user_headers(user) -> dict:
-    return auth_headers(user)
+    return auth_cookies(user)
 
 
 @pytest.fixture()
 def user2_headers(user2) -> dict:
-    return auth_headers(user2)
+    return auth_cookies(user2)
 
 
 @pytest.fixture()
 def user3_headers(user3) -> dict:
-    return auth_headers(user3)
+    return auth_cookies(user3)
 
 
 def make_project(db, owner: User, name: str = "Test Project") -> Project:

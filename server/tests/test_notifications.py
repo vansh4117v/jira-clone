@@ -18,7 +18,7 @@ class TestNotifications:
 
     def test_get_notifications(self, client, db, user, user_headers, task):
         self._seed(db, user, task)
-        resp = client.get("/notifications", headers=user_headers)
+        resp = client.get("/notifications", cookies=user_headers)
         assert resp.status_code == 200
         assert len(resp.json()) >= 1
 
@@ -28,6 +28,6 @@ class TestNotifications:
 
     def test_mark_all_read(self, client, db, user, user_headers, task):
         self._seed(db, user, task)
-        resp = client.patch("/notifications/read-all", headers=user_headers)
+        resp = client.patch("/notifications/read-all", cookies=user_headers)
         assert resp.status_code == 200
         assert all(n["is_read"] for n in resp.json())
